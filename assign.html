@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指派页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left img {
+            height: 36px;
+            margin-right: 8px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .container {
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+        
+        .back-btn {
+            margin-right: 16px;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            color: #666;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .back-btn:hover {
+            background-color: #e8e8e8;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .project-info {
+            background-color: #fafafa;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 32px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .project-info h3 {
+            font-size: 16px;
+            margin-bottom: 16px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .project-info-item {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+        
+        .project-info-label {
+            width: 120px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+        
+        .project-info-value {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 32px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+        
+        .left-section {
+            flex: 1;
+            min-width: 400px;
+        }
+        
+        .right-section {
+            flex: 1;
+            min-width: 400px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 16px;
+            background-color: #1890ff;
+            margin-right: 8px;
+            border-radius: 2px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 24px;
+            border: 1px solid #e8e8e8;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        th {
+            background-color: #fafafa;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e8e8e8;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .participants-list {
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        
+        .participant-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid #e8e8e8;
+            border-radius: 20px;
+            background-color: #fafafa;
+            transition: all 0.3s ease;
+        }
+        
+        .participant-item:hover {
+            border-color: #1890ff;
+            background-color: #f0f7ff;
+        }
+        
+        .participant-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #1890ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .participant-avatar.add-avatar {
+            background-color: #e8e8e8;
+            color: #666;
+            border: 1px dashed #d9d9d9;
+        }
+        
+        .participant-item span {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .btn-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+        
+        .btn-primary {
+            background-color: #1890ff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        
+        .btn-default {
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+        }
+        
+        .btn-default:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+            box-shadow: 0 2px 4px rgba(24, 144, 255, 0.1);
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .left-section,
+            .right-section {
+                min-width: 100%;
+            }
+            
+            .content-wrapper {
+                padding: 24px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .form-row {
+                flex-direction: column;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            
+            .content-wrapper {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <img src="https://i.imgur.com/keyTimeLogo.png" alt="keyTime启泰报价">
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="breadcrumb">首页 / 我的任务 / 指派页面</div>
+            <div class="header">
+                <div class="header-left">
+                    <a href="main.html" class="back-btn">返回</a>
+                    <h2>指派页面 - 广汽汽车项目 V001</h2>
+                </div>
+            </div>
+            
+            <div class="project-info">
+                <h3>需求详情</h3>
+                <div class="project-info-item">
+                    <div class="project-info-label">项目名称：</div>
+                    <div class="project-info-value">广汽汽车项目 V001</div>
+                </div>
+                <div class="project-info-item">
+                    <div class="project-info-label">客户名称：</div>
+                    <div class="project-info-value">广汽汽车有限公司</div>
+                </div>
+                <div class="project-info-item">
+                    <div class="project-info-label">项目类型：</div>
+                    <div class="project-info-value">模具报价</div>
+                </div>
+                <div class="project-info-item">
+                    <div class="project-info-label">需求描述：</div>
+                    <div class="project-info-value">开发五模模具报价需求表，包括客户要求、技术参数、材料清单等详细信息。</div>
+                </div>
+            </div>
+            
+            <div class="main-content">
+                <div class="left-section">
+                    <h3 class="section-title">需求表</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>序号</th>
+                                    <th>项目</th>
+                                    <th>内容</th>
+                                    <th>备注</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>客户名称</td>
+                                    <td>广汽汽车有限公司</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>项目名称</td>
+                                    <td>五模模具报价需求表</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>产品名称</td>
+                                    <td>汽车零部件</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>模具类型</td>
+                                    <td>五模</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>材料要求</td>
+                                    <td>SKD11</td>
+                                    <td>进口材料</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="right-section">
+                    <h3 class="section-title">指派动作</h3>
+                    
+                    <!-- 已完成的指派记录 -->
+                    <div class="completed-assignments" style="margin-bottom: 24px; display: none;">
+                        <h4 style="margin-bottom: 16px; font-size: 14px; font-weight: 600; color: #333;">已完成的指派</h4>
+                        <div id="assignment-history" class="assignment-history">
+                            <!-- 历史记录将通过JavaScript动态添加 -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>节点执行人</label>
+                        <select id="node-executor">
+                            <option>请选择节点执行人</option>
+                            <option>张三 (项目经理)</option>
+                            <option>李四 (工程师)</option>
+                            <option>王五 (技术员)</option>
+                            <option>赵六 (质检员)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>开始时间</label>
+                            <input type="date" id="start-time" value="2024-01-15">
+                        </div>
+                        <div class="form-group">
+                            <label>结束时间</label>
+                            <input type="date" id="end-time" value="2024-01-25">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>节点任务指派</label>
+                        <select id="node-task">
+                            <option>请选择节点任务</option>
+                            <option>需求分析</option>
+                            <option>模具设计</option>
+                            <option>材料采购</option>
+                            <option>加工制造</option>
+                            <option>质量检测</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>指派说明</label>
+                        <textarea id="assign-desc" rows="3" placeholder="请输入指派说明"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-default">取消</button>
+                <button class="btn btn-primary" id="complete-btn">完成</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 完成按钮点击事件
+        document.getElementById('complete-btn').addEventListener('click', function() {
+            // 获取当前的指派信息
+            const nodeExecutor = document.getElementById('node-executor').value;
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            const nodeTask = document.getElementById('node-task').value;
+            const assignDesc = document.getElementById('assign-desc').value;
+            
+            // 验证表单
+            if (!nodeExecutor || nodeExecutor === '请选择节点执行人' || !nodeTask || nodeTask === '请选择节点任务') {
+                alert('请填写完整的指派信息');
+                return;
+            }
+            
+            // 显示已完成的指派记录区域
+            const completedAssignments = document.querySelector('.completed-assignments');
+            completedAssignments.style.display = 'block';
+            
+            // 添加历史记录
+            const assignmentHistory = document.getElementById('assignment-history');
+            const historyItem = document.createElement('div');
+            historyItem.className = 'assignment-item';
+            historyItem.style.cssText = `
+                padding: 16px;
+                border: 1px solid #e8e8e8;
+                border-radius: 6px;
+                margin-bottom: 12px;
+                background-color: #fafafa;
+            `;
+            
+            const now = new Date();
+            const assignTime = now.toLocaleString();
+            
+            historyItem.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h5 style="font-size: 14px; font-weight: 600; color: #333;">${nodeTask}</h5>
+                    <span style="font-size: 12px; color: #999;">${assignTime}</span>
+                </div>
+                <div style="font-size: 13px; color: #666; margin-bottom: 8px;">
+                    <strong>执行人：</strong>${nodeExecutor}
+                </div>
+                <div style="font-size: 13px; color: #666; margin-bottom: 8px;">
+                    <strong>时间：</strong>${startTime} 至 ${endTime}
+                </div>
+                ${assignDesc ? `<div style="font-size: 13px; color: #666;">
+                    <strong>说明：</strong>${assignDesc}
+                </div>` : ''}
+            `;
+            
+            assignmentHistory.appendChild(historyItem);
+            
+            // 重置表单为新的指派表单
+            document.getElementById('node-executor').value = '请选择节点执行人';
+            document.getElementById('start-time').value = '';
+            document.getElementById('end-time').value = '';
+            document.getElementById('node-task').value = '请选择节点任务';
+            document.getElementById('assign-desc').value = '';
+            
+            // 显示提示
+            alert('指派成功！已记录指派信息，您可以继续进行新的指派。');
+        });
+    </script>
+</body>
+</html>

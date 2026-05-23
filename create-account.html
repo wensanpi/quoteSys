@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建账号</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航 */
+        .top-nav {
+            background-color: white;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .user-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #ff4d4f;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff7875;
+        }
+        
+        /* 主容器 */
+        .main-container {
+            margin-top: 64px;
+            min-height: calc(100vh - 64px);
+            padding: 24px;
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        /* 头部 */
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .back-btn {
+            padding: 8px 16px;
+            background-color: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 16px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        /* 表单样式 */
+        .form-row {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        /* 按钮组 */
+        .form-actions {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .btn {
+            padding: 10px 32px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-primary {
+            background-color: #1890ff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        
+        .btn-default {
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+        }
+        
+        .btn-default:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="top-nav-left">keyTime启泰报价</div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    
+    <!-- 主容器 -->
+    <div class="main-container">
+        <div class="content-wrapper">
+            <!-- 头部 -->
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">返回</button>
+                <h2>创建账号</h2>
+            </div>
+            
+            <!-- 表单 -->
+            <form id="createAccountForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>姓名 <span style="color: #ff4d4f;">*</span></label>
+                        <input type="text" id="name" name="name" placeholder="请输入姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label>部门 <span style="color: #ff4d4f;">*</span></label>
+                        <input type="text" id="department" name="department" placeholder="请输入部门" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>角色</label>
+                        <select id="role" name="role">
+                            <option value="">请选择角色</option>
+                            <option value="admin">超级管理员</option>
+                            <option value="manager">项目经理</option>
+                            <option value="engineer">工程师</option>
+                            <option value="technician">技术员</option>
+                            <option value="sales">销售</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>手机号码 <span style="color: #ff4d4f;">*</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="请输入手机号码" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>状态</label>
+                        <select id="status" name="status">
+                            <option value="enabled" selected>启用</option>
+                            <option value="disabled">禁用</option>
+                        </select>
+                    </div>
+                    <div class="form-group"></div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">保存</button>
+                    <button type="button" class="btn btn-default" onclick="goBack()">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'account-management.html';
+        }
+        
+        // 表单提交
+        document.getElementById('createAccountForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('账号创建成功！');
+            window.location.href = 'account-management.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角色管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left img {
+            height: 36px;
+            margin-right: 8px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .container {
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .back-btn {
+            margin-right: 16px;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            color: #666;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background-color: #e8e8e8;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .search-bar {
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: #fafafa;
+            border-radius: 6px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .search-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .search-row label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .search-row input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+        
+        .search-row input[type="text"]:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .search-btn {
+            padding: 8px 20px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background-color: #40a9ff;
+        }
+        
+        .reset-btn {
+            padding: 8px 20px;
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .add-btn {
+            padding: 8px 20px;
+            background-color: #52c41a;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-btn:hover {
+            background-color: #73d13d;
+        }
+        
+        .edit-btn {
+            padding: 4px 12px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            margin-right: 8px;
+        }
+        
+        .edit-btn:hover {
+            background-color: #40a9ff;
+        }
+        
+        .delete-btn {
+            padding: 4px 12px;
+            background-color: #f5222d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .delete-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .role-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .role-table th,
+        .role-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .role-table th {
+            background-color: #fafafa;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e8e8e8;
+        }
+        
+        .role-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .status-badge.active {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .status-badge.inactive {
+            background-color: #fff1f0;
+            color: #f5222d;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .pagination-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .page-numbers {
+            display: flex;
+        }
+        
+        .page-number {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            margin-right: 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-number:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .page-number.active {
+            background-color: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <img src="https://i.imgur.com/keyTimeLogo.png" alt="keyTime启泰报价">
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="breadcrumb">首页 / 账号管理 / 角色管理</div>
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">返回</button>
+                <h2>角色管理</h2>
+            </div>
+            
+            <div class="search-bar">
+                <div class="search-row">
+                    <div>
+                        <label>角色名称：</label>
+                        <input type="text" id="roleInput" placeholder="输入角色名称">
+                    </div>
+                    <button class="search-btn" onclick="searchRoles()">查询</button>
+                    <button class="reset-btn" onclick="resetSearch()">重置</button>
+                    <button class="add-btn" onclick="createRole()">创建角色</button>
+                </div>
+            </div>
+            
+            <table class="role-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>角色名称</th>
+                        <th>角色描述</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="roleTableBody">
+                    <tr>
+                        <td>1</td>
+                        <td>超级管理员</td>
+                        <td>系统最高权限，可访问所有功能</td>
+                        <td><span class="status-badge active">启用</span></td>
+                        <td>2025-01-01</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>销售经理</td>
+                        <td>负责销售相关功能</td>
+                        <td><span class="status-badge active">启用</span></td>
+                        <td>2025-06-15</td>
+                        <td>
+                            <button class="edit-btn" onclick="editRole(2)">编辑</button>
+                            <button class="delete-btn" onclick="deleteRole(2)">删除</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>工程师</td>
+                        <td>负责技术相关功能</td>
+                        <td><span class="status-badge active">启用</span></td>
+                        <td>2025-08-20</td>
+                        <td>
+                            <button class="edit-btn" onclick="editRole(3)">编辑</button>
+                            <button class="delete-btn" onclick="deleteRole(3)">删除</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>财务经理</td>
+                        <td>负责财务相关功能</td>
+                        <td><span class="status-badge active">启用</span></td>
+                        <td>2025-09-10</td>
+                        <td>
+                            <button class="edit-btn" onclick="editRole(4)">编辑</button>
+                            <button class="delete-btn" onclick="deleteRole(4)">删除</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>生产主管</td>
+                        <td>负责生产相关功能</td>
+                        <td><span class="status-badge active">启用</span></td>
+                        <td>2025-10-05</td>
+                        <td>
+                            <button class="edit-btn" onclick="editRole(5)">编辑</button>
+                            <button class="delete-btn" onclick="deleteRole(5)">删除</button>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>普通用户</td>
+                        <td>基础权限，只能访问部分功能</td>
+                        <td><span class="status-badge inactive">禁用</span></td>
+                        <td>2025-11-20</td>
+                        <td>
+                            <button class="edit-btn" onclick="editRole(6)">编辑</button>
+                            <button class="delete-btn" onclick="deleteRole(6)">删除</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                <div class="pagination-info">共 6 条记录</div>
+                <div class="page-numbers">
+                    <div class="page-number active">1</div>
+                    <div class="page-number">2</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'main.html';
+        }
+        
+        // 查询功能
+        function searchRoles() {
+            const role = document.getElementById('roleInput').value;
+            const rows = document.querySelectorAll('#roleTableBody tr');
+            
+            rows.forEach(function(row) {
+                const rowRole = row.cells[1].textContent;
+                
+                if (role && rowRole.indexOf(role) === -1) {
+                    row.style.display = 'none';
+                } else {
+                    row.style.display = '';
+                }
+            });
+        }
+        
+        // 重置搜索
+        function resetSearch() {
+            document.getElementById('roleInput').value = '';
+            const rows = document.querySelectorAll('#roleTableBody tr');
+            rows.forEach(function(row) {
+                row.style.display = '';
+            });
+        }
+        
+        // 创建角色
+        function createRole() {
+            window.location.href = 'create-role.html';
+        }
+        
+        // 编辑角色
+        function editRole(roleId) {
+            window.location.href = 'edit-role.html?id=' + roleId;
+        }
+        
+        // 删除角色
+        function deleteRole(roleId) {
+            if (confirm('确定要删除角色吗？')) {
+                alert('删除角色 ID: ' + roleId);
+            }
+        }
+        
+        // 分页点击事件
+        document.querySelectorAll('.page-number').forEach(function(pageNum) {
+            pageNum.addEventListener('click', function() {
+                document.querySelectorAll('.page-number').forEach(function(p) {
+                    p.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

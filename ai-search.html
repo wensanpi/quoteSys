@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI检索</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left img {
+            height: 36px;
+            margin-right: 8px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .container {
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .back-btn {
+            margin-right: 16px;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            color: #666;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .back-btn:hover {
+            background-color: #e8e8e8;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        /* 第一行：AI检索标识 */
+        .ai-search-title {
+            margin-bottom: 24px;
+            padding: 20px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            color: white;
+        }
+        
+        .ai-search-title h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .ai-search-title p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        /* 第二行：待检索图片 */
+        .image-upload-section {
+            margin-bottom: 24px;
+        }
+        
+        .image-upload-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        
+        .uploaded-images-container {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            min-height: 120px;
+            padding: 20px;
+            border: 2px dashed #d9d9d9;
+            border-radius: 8px;
+            background-color: #fafafa;
+            align-items: center;
+        }
+        
+        .uploaded-images-container.empty {
+            justify-content: center;
+        }
+        
+        .uploaded-images-container p {
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .uploaded-image-item {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .uploaded-image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .search-btn {
+            margin-top: 16px;
+            padding: 12px 32px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background-color: #40a9ff;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        
+        .search-btn:disabled {
+            background-color: #d9d9d9;
+            cursor: not-allowed;
+        }
+        
+        /* 第三行：AI检索结果 */
+        .ai-results-section {
+            margin-top: 32px;
+        }
+        
+        .ai-results-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        
+        .result-card {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            border: 1px solid #e8e8e8;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .result-card:hover {
+            border-color: #1890ff;
+            box-shadow: 0 4px 12px rgba(24, 144, 255, 0.15);
+        }
+        
+        .result-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        
+        .result-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .result-image span {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .result-info {
+            flex: 1;
+        }
+        
+        .result-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .similarity-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .similarity-high {
+            background-color: #52c41a;
+        }
+        
+        .similarity-medium {
+            background-color: #1890ff;
+        }
+        
+        .similarity-low {
+            background-color: #faad14;
+        }
+        
+        .result-info p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .result-meta {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .result-meta span {
+            margin-right: 12px;
+        }
+        
+        .search-tips {
+            margin-top: 24px;
+            padding: 16px;
+            background-color: #f0f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 4px;
+        }
+        
+        .search-tips h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1890ff;
+            margin-bottom: 8px;
+        }
+        
+        .search-tips ul {
+            list-style: disc;
+            padding-left: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .result-card {
+                flex-direction: column;
+            }
+            
+            .result-image {
+                width: 100%;
+                height: 200px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .content-wrapper {
+                padding: 16px;
+            }
+            
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <img src="https://i.imgur.com/keyTimeLogo.png" alt="keyTime启泰报价">
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="breadcrumb">首页 / 我的任务 / 已接受-执行 / AI检索</div>
+            <div class="header">
+                <a href="accepted-execution.html" class="back-btn">返回</a>
+                <h2>AI检索</h2>
+            </div>
+            
+            <!-- 第一行：AI检索标识 -->
+            <div class="ai-search-title">
+                <h3>🤖 AI 智能检索系统</h3>
+                <p>基于深度学习的图像识别与相似度匹配</p>
+            </div>
+            
+            <!-- 第二行：待检索图片 -->
+            <div class="image-upload-section">
+                <h3>📷 待检索图片</h3>
+                <div id="uploaded-images" class="uploaded-images-container empty">
+                    <p>暂无上传图片，请从需求详情中上传产品图片</p>
+                </div>
+                <button class="search-btn" id="start-ai-search" disabled>开始AI检索</button>
+            </div>
+            
+            <!-- 第三行：AI检索结果 -->
+            <div class="ai-results-section" id="ai-results" style="display: none;">
+                <h3>📊 AI 检索结果 - 相似案例</h3>
+                <div class="similarity-results" id="similarity-results">
+                </div>
+            </div>
+            
+            <div class="search-tips" id="search-tips">
+                <h3>检索提示</h3>
+                <ul>
+                    <li>请先在需求详情中上传产品图片</li>
+                    <li>上传图片后点击"开始AI检索"按钮</li>
+                    <li>系统会自动分析与数据库中的案例进行相似度匹配</li>
+                    <li>检索结果会按照相似度从高到低排序</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 从localStorage获取上传的图片
+        function loadUploadedImages() {
+            const uploadedImages = localStorage.getItem('uploadedProductImages');
+            const container = document.getElementById('uploaded-images');
+            const searchBtn = document.getElementById('start-ai-search');
+            
+            if (uploadedImages) {
+                const images = JSON.parse(uploadedImages);
+                if (images.length > 0) {
+                    container.innerHTML = '';
+                    container.classList.remove('empty');
+                    searchBtn.disabled = false;
+                    
+                    images.forEach((imgData, index) => {
+                        const imgItem = document.createElement('div');
+                        imgItem.className = 'uploaded-image-item';
+                        
+                        const img = document.createElement('img');
+                        img.src = imgData;
+                        
+                        imgItem.appendChild(img);
+                        container.appendChild(imgItem);
+                    });
+                    
+                    return;
+                }
+            }
+            
+            // 如果没有上传的图片，使用默认图片
+            container.innerHTML = '';
+            container.classList.remove('empty');
+            searchBtn.disabled = false;
+            
+            const defaultImgItem = document.createElement('div');
+            defaultImgItem.className = 'uploaded-image-item';
+            
+            const img = document.createElement('img');
+            img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIGZpbGw9InJnYmEoMjQwLCAyNDAgLCAyNDAgLCAwLjcpIi8+Cjx0ZXh0IHg9IjYwIiB5PSI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IiM2NjYiPuiAg+mrm+S9o+acjeS5p+WPiiwgdGVzdCByZWd1bGFyPC90ZXh0Pgo8L3N2Zz4=';
+            
+            defaultImgItem.appendChild(img);
+            container.appendChild(defaultImgItem);
+        }
+        
+        // 页面加载时获取图片
+        loadUploadedImages();
+        
+        // 开始AI检索按钮点击事件
+        document.getElementById('start-ai-search').addEventListener('click', function() {
+            const resultsSection = document.getElementById('ai-results');
+            const resultsContainer = document.getElementById('similarity-results');
+            
+            // 显示加载状态
+            resultsSection.style.display = 'block';
+            resultsContainer.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">正在分析图片并检索相似案例...</p>';
+            
+            // 模拟AI检索过程
+            setTimeout(function() {
+                // 生成模拟的相似案例结果
+                const mockResults = [
+                    {
+                        title: '五模模具报价案例 A001',
+                        similarity: 95,
+                        desc: '该案例与上传图片高度相似，包含相同的产品结构和工艺要求。',
+                        type: '模具报价',
+                        customer: '比亚迪汽车',
+                        price: '¥128,000',
+                        image: null
+                    },
+                    {
+                        title: '三模模具报价案例 B002',
+                        similarity: 87,
+                        desc: '该案例与上传图片结构相似，材料工艺略有差异。',
+                        type: '模具报价',
+                        customer: '长城汽车',
+                        price: '¥98,000',
+                        image: null
+                    },
+                    {
+                        title: '精密模具报价案例 C003',
+                        similarity: 78,
+                        desc: '该案例与上传图片存在一定相似度，可作为参考。',
+                        type: '模具报价',
+                        customer: '吉利汽车',
+                        price: '¥156,000',
+                        image: null
+                    },
+                    {
+                        title: '汽车零部件模具案例 D004',
+                        similarity: 65,
+                        desc: '该案例与上传图片有部分相似特征，适用于类似产品。',
+                        type: '模具报价',
+                        customer: '上汽集团',
+                        price: '¥210,000',
+                        image: null
+                    }
+                ];
+                
+                // 渲染结果
+                resultsContainer.innerHTML = '';
+                
+                mockResults.forEach((result, index) => {
+                    const similarityClass = result.similarity >= 80 ? 'similarity-high' : 
+                                           (result.similarity >= 60 ? 'similarity-medium' : 'similarity-low');
+                    
+                    const card = document.createElement('div');
+                    card.className = 'result-card';
+                    card.innerHTML = `
+                        <div class="result-image" onclick="showImageGallery(${index})" style="cursor: pointer;">
+                            <span>点击查看图片</span>
+                        </div>
+                        <div class="result-info">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                <h4 onclick="window.location.href='part-info.html'" style="cursor: pointer; text-decoration: underline;">${result.title}</h4>
+                                <span class="similarity-badge ${similarityClass}">相似度 ${result.similarity}%</span>
+                            </div>
+                            <p>${result.desc}</p>
+                            <div class="result-meta">
+                                <span>项目类型：${result.type}</span>
+                                <span>客户：${result.customer}</span>
+                                <span>报价金额：${result.price}</span>
+                            </div>
+
+                        </div>
+                    `;
+                    resultsContainer.appendChild(card);
+                });
+                
+                // 隐藏提示
+                document.getElementById('search-tips').style.display = 'none';
+            }, 1500);
+        });
+        
+        // 显示图片查看器
+        function showImageGallery(index) {
+            // 模拟案例图片数据 - 每个案例至少3张图片
+            const caseImages = [
+                [
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmNWY1ZjUiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogMeWcqDwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmMGY3ZmYiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogMeiHquS7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmY3ZTAiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogMeelnuWuiTwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmNmZmZWQiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogMeWkp+WuiTwvdGV4dD4KPC9zdmc+'
+                ],
+                [
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNlNmY3ZmYiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogM+mcsOS7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmMGY1ZmYiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogM+esrOS7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmNWY1ZjUiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogM+Wkp+WuiTwvdGV4dD4KPC9zdmc+'
+                ],
+                [
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmY3ZTAiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogNeacn+S7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmYxZjAiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogNeaMgeS7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmY1ZjUiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogNeWwvuS7tzwvdGV4dD4KPC9zdmc+'
+                ],
+                [
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNlNmY3ZmYiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogNOaUueS7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmMGY3ZmYiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogNOaWsOS7tzwvdGV4dD4KPC9zdmc+',
+                    'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmNWY1ZjUiLz4KPHRleHQgeD0iMjAwIiB5PSIxNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmaWxsPSIjNjY2Ij7ogIPpq5vkvYvmnI3kuYflj4ogNOWkp+WuiTwvdGV4dD4KPC9zdmc+'
+                ]
+            ];
+            
+            const images = caseImages[index] || [];
+            let currentIndex = 0;
+            
+            // 创建图片查看器
+            const viewer = document.createElement('div');
+            viewer.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.9);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+            `;
+            
+            // 关闭按钮
+            const closeBtn = document.createElement('button');
+            closeBtn.textContent = '✕';
+            closeBtn.style.cssText = `
+                position: absolute;
+                top: 20px;
+                right: 20px;
+                background: none;
+                border: none;
+                color: white;
+                font-size: 30px;
+                cursor: pointer;
+                z-index: 1001;
+            `;
+            closeBtn.addEventListener('click', function() {
+                document.body.removeChild(viewer);
+            });
+            
+            // 图片容器
+            const imageContainer = document.createElement('div');
+            imageContainer.style.cssText = `
+                position: relative;
+                max-width: 80%;
+                max-height: 70%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            `;
+            
+            // 当前显示的图片
+            const currentImage = document.createElement('img');
+            currentImage.src = images[currentIndex];
+            currentImage.style.cssText = `
+                max-width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+                border-radius: 8px;
+            `;
+            
+            // 上一张按钮
+            const prevBtn = document.createElement('button');
+            prevBtn.textContent = '◀';
+            prevBtn.style.cssText = `
+                position: absolute;
+                left: -60px;
+                background: rgba(255, 255, 255, 0.2);
+                border: none;
+                color: white;
+                font-size: 24px;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                cursor: pointer;
+                display: ${images.length > 1 ? 'block' : 'none'};
+            `;
+            prevBtn.addEventListener('click', function() {
+                currentIndex = (currentIndex - 1 + images.length) % images.length;
+                currentImage.src = images[currentIndex];
+                updateCounter();
+            });
+            
+            // 下一张按钮
+            const nextBtn = document.createElement('button');
+            nextBtn.textContent = '▶';
+            nextBtn.style.cssText = `
+                position: absolute;
+                right: -60px;
+                background: rgba(255, 255, 255, 0.2);
+                border: none;
+                color: white;
+                font-size: 24px;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                cursor: pointer;
+                display: ${images.length > 1 ? 'block' : 'none'};
+            `;
+            nextBtn.addEventListener('click', function() {
+                currentIndex = (currentIndex + 1) % images.length;
+                currentImage.src = images[currentIndex];
+                updateCounter();
+            });
+            
+            imageContainer.appendChild(prevBtn);
+            imageContainer.appendChild(currentImage);
+            imageContainer.appendChild(nextBtn);
+            
+            // 图片计数器
+            const counter = document.createElement('div');
+            counter.style.cssText = `
+                color: white;
+                font-size: 16px;
+                margin-top: 20px;
+            `;
+            function updateCounter() {
+                counter.textContent = `${currentIndex + 1} / ${images.length}`;
+            }
+            updateCounter();
+            
+            // 缩略图列表
+            const thumbnailList = document.createElement('div');
+            thumbnailList.style.cssText = `
+                display: flex;
+                gap: 10px;
+                margin-top: 20px;
+                max-width: 80%;
+                overflow-x: auto;
+                padding: 10px;
+            `;
+            
+            images.forEach((imgSrc, idx) => {
+                const thumb = document.createElement('img');
+                thumb.src = imgSrc;
+                thumb.style.cssText = `
+                    width: 80px;
+                    height: 60px;
+                    object-fit: cover;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    border: 3px solid ${idx === currentIndex ? '#1890ff' : 'transparent'};
+                    opacity: ${idx === currentIndex ? '1' : '0.6'};
+                    transition: all 0.3s ease;
+                `;
+                thumb.addEventListener('click', function() {
+                    currentIndex = idx;
+                    currentImage.src = images[currentIndex];
+                    updateCounter();
+                    updateThumbnails();
+                });
+                thumbnailList.appendChild(thumb);
+            });
+            
+            function updateThumbnails() {
+                Array.from(thumbnailList.children).forEach((thumb, idx) => {
+                    thumb.style.border = `3px solid ${idx === currentIndex ? '#1890ff' : 'transparent'}`;
+                    thumb.style.opacity = idx === currentIndex ? '1' : '0.6';
+                });
+            }
+            
+            viewer.appendChild(closeBtn);
+            viewer.appendChild(imageContainer);
+            viewer.appendChild(counter);
+            viewer.appendChild(thumbnailList);
+            document.body.appendChild(viewer);
+            
+            // 键盘导航
+            viewer.addEventListener('keydown', function(e) {
+                if (e.key === 'ArrowLeft') {
+                    prevBtn.click();
+                } else if (e.key === 'ArrowRight') {
+                    nextBtn.click();
+                } else if (e.key === 'Escape') {
+                    closeBtn.click();
+                }
+            });
+            viewer.tabIndex = 0;
+            viewer.focus();
+        }
+        
+        // 更新排序位置
+        function updateRank(btn, index) {
+            const input = btn.parentElement.querySelector('input');
+            const newRank = input.value;
+            alert(`已将案例 ${index + 1} 的排序位置更新为 ${newRank}`);
+        }
+        
+        // 提交反馈
+        function feedback(btn, type, index) {
+            const feedbackType = type === 'relevant' ? '相关' : '不相关';
+            alert(`已提交案例 ${index + 1} 的反馈：${feedbackType}`);
+            
+            // 更改按钮样式表示已提交反馈
+            btn.style.backgroundColor = '#52c41a';
+            btn.style.color = 'white';
+            btn.style.borderColor = '#52c41a';
+            btn.disabled = true;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+        }
+        
+        .top-nav-center {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .wrapper {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .navbar {
+            background-color: white;
+            width: 220px;
+            min-height: calc(100vh - 60px);
+            border-right: 1px solid #e8e8e8;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.08);
+            padding: 8px 0;
+        }
+        
+        /* 一级导航样式 */
+        .navbar > a {
+            display: flex;
+            align-items: center;
+            color: #333;
+            padding: 14px 24px;
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            font-weight: 500;
+            position: relative;
+        }
+        
+        .nav-icon {
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .navbar > a:hover {
+            background-color: #f0f9ff;
+            color: #1890ff;
+            border-left-color: #1890ff;
+        }
+        
+        .navbar > a.active {
+            background-color: #e6f7ff;
+            color: #1890ff;
+            border-left-color: #1890ff;
+            font-weight: 600;
+        }
+        
+        /* 二级导航样式 */
+        .navbar > a[style*="padding-left: 30px"] {
+            color: #666;
+            padding: 10px 24px 10px 45px;
+            font-size: 14px;
+            font-weight: normal;
+            background-color: #fafafa;
+            border-left: 3px solid transparent;
+        }
+        
+        .navbar > a[style*="padding-left: 30px"]:hover {
+            background-color: #f0f9ff;
+            color: #1890ff;
+            border-left-color: #1890ff;
+        }
+        
+        .navbar > a[style*="padding-left: 30px"].active {
+            background-color: #e6f7ff;
+            color: #1890ff;
+            border-left-color: #1890ff;
+            font-weight: 500;
+        }
+        
+        .sub-nav {
+            position: absolute;
+            left: 0;
+            top: 100%;
+            background-color: white;
+            border: 1px solid #e8e8e8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 100;
+            min-width: 180px;
+        }
+        
+        .sub-nav a {
+            display: block;
+            padding: 10px 24px !important;
+            color: #666;
+            text-decoration: none;
+            border-left: none !important;
+            transition: all 0.3s ease;
+        }
+        
+        .sub-nav a:hover {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .navbar > div {
+            position: relative;
+        }
+        
+        .container {
+            flex: 1;
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 24px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .tab {
+            padding: 8px 20px;
+            background-color: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            color: #1890ff;
+        }
+        
+        .tab.active {
+            color: #1890ff;
+            border-bottom-color: #1890ff;
+            font-weight: bold;
+        }
+        
+        .search-bar {
+            margin-bottom: 24px;
+            padding: 20px;
+            background-color: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 6px;
+        }
+        
+        .search-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding-top: 4px;
+        }
+        
+        .search-row:first-child {
+            justify-content: space-between;
+        }
+        
+        .search-row:first-child .search-buttons {
+            display: flex;
+            align-items: center;
+        }
+        
+        .search-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .search-bar label {
+            width: 90px;
+            display: inline-block;
+            margin-right: 12px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .search-bar input, .search-bar input[type="date"] {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            margin-right: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-bar input[type="text"] {
+            width: 240px;
+        }
+        
+        .search-bar input[type="date"] {
+            width: 150px;
+        }
+        
+        .search-bar input:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .search-bar select {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            margin-right: 12px;
+            width: 180px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .multi-select-container {
+            position: relative;
+            display: inline-block;
+            margin-right: 12px;
+        }
+        
+        .multi-select {
+            min-width: 180px;
+            height: 36px;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            appearance: none;
+            background-color: white;
+            cursor: pointer;
+        }
+        
+        .multi-select:hover {
+            border-color: #1890ff;
+        }
+        
+        .multi-select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+            height: auto;
+        }
+        
+        .multi-select option {
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+        
+        .multi-select option:hover {
+            background-color: #e6f7ff;
+        }
+        
+        .search-bar select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .checkbox-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-right: 12px;
+            min-width: 180px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-right: 12px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            margin-right: 6px;
+            accent-color: #1890ff;
+            cursor: pointer;
+        }
+        
+        .checkbox-item:hover {
+            color: #1890ff;
+        }
+        
+        .checkbox-item input[type="checkbox"]:hover {
+            accent-color: #40a9ff;
+        }
+        
+        .dropdown-multiselect {
+            position: relative;
+            display: inline-block;
+            margin-right: 12px;
+            min-width: 180px;
+        }
+        
+        .dropdown-input {
+            width: 180px;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .dropdown-input:hover {
+            border-color: #1890ff;
+        }
+        
+        .dropdown-input:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .dropdown-options {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 8px 0;
+            z-index: 1000;
+            display: none;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .dropdown-options.show {
+            display: block;
+        }
+        
+        .dropdown-options .checkbox-item {
+            display: block;
+            margin: 0;
+            padding: 8px 16px;
+            width: 100%;
+        }
+        
+        .dropdown-options .checkbox-item:hover {
+            background-color: #f0f9ff;
+        }
+        
+        .search-btn {
+            padding: 8px 20px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background-color: #40a9ff;
+        }
+        
+        .reset-btn {
+            padding: 8px 20px;
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 24px;
+        }
+        
+        table {
+            width: 100%;
+            min-width: 1200px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        th {
+            background-color: #fafafa;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .detail-btn, .assign-btn, .assign-status {
+            color: #1890ff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .detail-btn:hover, .assign-btn:hover {
+            color: #40a9ff;
+            text-decoration: underline;
+        }
+        
+.assign-status {
+            color: #666;
+        }
+        
+        /* 模态对话框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 300px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        .modal-body {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .modal-btn {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn.confirm {
+            background-color: #1890ff;
+            color: white;
+        }
+        
+        .modal-btn.confirm:hover {
+            background-color: #40a9ff;
+        }
+        
+        .modal-btn.cancel {
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+        }
+        
+        .modal-btn.cancel:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .pagination-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .page-numbers {
+            display: flex;
+        }
+        
+        .page-number {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            margin-right: 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-number:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .page-number.active {
+            background-color: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">keyTime启泰报价</div>
+        <div class="top-nav-center">启泰智能报价系统</div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="wrapper">
+        <div class="navbar">
+            <a href="#" class="active"><span class="nav-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </span> 首页</a>
+            <a href="#" style="padding-left: 30px; font-size: 14px;">数据看板</a>
+            <a href="#" class="active" style="padding-left: 30px; font-size: 14px;">我的任务</a>
+            <a href="#" onclick="alert('功能开放中'); return false;"><span class="nav-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+            </span> 项目报价</a>
+            <a href="project-list.html" id="project-quote-sub" style="padding-left: 30px; font-size: 14px; display: none;">项目报价管理</a>
+            <a href="#" onclick="alert('功能正在开放中'); return false;" style="padding-left: 30px; font-size: 14px; display: none;">AI问答</a>
+            <a href="#" onclick="alert('功能正在开放中'); return false;"><span class="nav-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                    <polyline points="7.5 4.21 12 6.81 16.5 4.21"></polyline>
+                    <polyline points="7.5 19.79 7.5 14.6 3 12"></polyline>
+                    <polyline points="21 12 16.5 14.6 16.5 19.79"></polyline>
+                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                    <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                </svg>
+            </span> 标准成本</a>
+            <a href="#" onclick="toggleSubNav('ai-sub'); return false;"><span class="nav-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </span> 启泰AI管理</a>
+            <a href="ai-agent.html" id="ai-sub" style="padding-left: 30px; font-size: 14px; display: none;">启泰智能体</a>
+            <a href="#" onclick="alert('功能正在开放中'); return false;"><span class="nav-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+                    <line x1="6" y1="6" x2="6" y2="6"></line>
+                    <line x1="6" y1="18" x2="6" y2="18"></line>
+                </svg>
+            </span> 数据管理</a>
+            <a href="#" onclick="toggleSubNav('account-sub'); return false;"><span class="nav-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+            </span> 账号管理</a>
+            <a href="account-management.html" id="account-sub" style="padding-left: 30px; font-size: 14px; display: none;">账号管理</a>
+            <a href="role-management.html" style="padding-left: 30px; font-size: 14px; display: none;">角色管理</a>
+        </div>
+        <div class="container">
+            <div class="content-wrapper">
+                <div class="breadcrumb">首页 / 我的任务</div>
+                <div class="tabs">
+                    <div class="tab active">我的任务</div>
+                </div>
+                <div class="search-bar">
+                    <div class="search-row">
+                        <div>
+                            <label>任务名称：</label>
+                            <input type="text" placeholder="输入任务名称">
+                        </div>
+                        <div class="search-buttons">
+                            <button class="search-btn">查询</button>
+                            <button class="reset-btn">重置</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>项目编号</th>
+                                <th>项目名称</th>
+                                <th>项目简称</th>
+                                <th>报价类型</th>
+                                <th>报价员</th>
+                                <th>优先级</th>
+                                <th>业务员</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>PROJ-2024-001</td>
+                                <td>智能设备零部件报价</td>
+                                <td>智能设备</td>
+                                <td>标准报价</td>
+                                <td>张三</td>
+                                <td>高</td>
+                                <td>周八</td>
+                                <td><a href="#" class="detail-btn">查看详情</a></td>
+                            </tr>
+                            <tr>
+                                <td>PROJ-2024-002</td>
+                                <td>汽车零部件模具报价</td>
+                                <td>汽车模具</td>
+                                <td>定制报价</td>
+                                <td>李四</td>
+                                <td>中</td>
+                                <td>吴九</td>
+                                <td><a href="#" class="detail-btn">查看详情</a></td>
+                            </tr>
+                            <tr>
+                                <td>PROJ-2024-003</td>
+                                <td>电子元件生产报价</td>
+                                <td>电子元件</td>
+                                <td>标准报价</td>
+                                <td>王五</td>
+                                <td>低</td>
+                                <td>郑十</td>
+                                <td><a href="#" class="detail-btn">查看详情</a></td>
+                            </tr>
+                            <tr>
+                                <td>PROJ-2024-004</td>
+                                <td>医疗器械零件报价</td>
+                                <td>医疗器械</td>
+                                <td>定制报价</td>
+                                <td>赵六</td>
+                                <td>高</td>
+                                <td>钱一</td>
+                                <td><a href="#" class="detail-btn">查看详情</a></td>
+                            </tr>
+                            <tr>
+                                <td>PROJ-2024-005</td>
+                                <td>航空零部件报价</td>
+                                <td>航空零件</td>
+                                <td>标准报价</td>
+                                <td>孙七</td>
+                                <td>中</td>
+                                <td>孙二</td>
+                                <td><a href="#" class="detail-btn">查看详情</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination">
+                    <div class="pagination-info">共 5 条记录</div>
+                    <div class="page-numbers">
+                        <div class="page-number active">1</div>
+                    </div>
+                </div>
+        </div>
+    </div>
+    
+    <!-- 模态对话框 -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">确认</span>
+                <span class="close">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p>是否接受任务？</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel">否</button>
+                <button class="modal-btn confirm">是</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 切换子导航显示
+        function toggleSubNav(subNavType) {
+            const navbarLinks = document.querySelectorAll('.navbar > a');
+            
+            // 需要显示的子导航文本
+            let showSubNavs = [];
+            if (subNavType === 'project-quote') {
+                showSubNavs = ['项目报价管理', 'AI问答'];
+            } else if (subNavType === 'ai-sub') {
+                showSubNavs = ['启泰智能体'];
+            } else if (subNavType === 'account-sub') {
+                showSubNavs = ['账号管理', '角色管理'];
+            }
+            
+            // 检查子导航是否已显示
+            let foundSubNav = false;
+            navbarLinks.forEach(function(link) {
+                if (showSubNavs.indexOf(link.textContent.trim()) !== -1) {
+                    if (link.style.display === 'none') {
+                        link.style.display = '';
+                        foundSubNav = true;
+                    }
+                }
+            });
+            
+            // 隐藏其他子导航
+            navbarLinks.forEach(function(link) {
+                const text = link.textContent.trim();
+                // 只隐藏子导航，不隐藏一级导航
+                if (text === '项目报价管理' || text === 'AI问答' || 
+                    text === '启泰智能体' || text === '角色管理') {
+                    if (showSubNavs.indexOf(text) === -1) {
+                        link.style.display = 'none';
+                    }
+                }
+            });
+            
+            // 如果子导航已显示，则隐藏
+            if (!foundSubNav) {
+                navbarLinks.forEach(function(link) {
+                    // 只隐藏子导航，不隐藏一级导航
+                    if (showSubNavs.indexOf(link.textContent.trim()) !== -1 && link.textContent.trim() !== '账号管理') {
+                        link.style.display = 'none';
+                    }
+                });
+            }
+        }
+        
+        // 点击其他地方关闭子导航
+        document.addEventListener('click', function(e) {
+            const target = e.target;
+            if (!target.textContent || 
+                (target.textContent.trim() !== '项目报价' && 
+                 target.textContent.trim() !== '项目报价管理' && 
+                 target.textContent.trim() !== 'AI问答' &&
+                 target.textContent.trim() !== '启泰AI管理' &&
+                 target.textContent.trim() !== '启泰智能体' &&
+                 target.textContent.trim() !== '账号管理')) {
+                const navbarLinks = document.querySelectorAll('.navbar > a');
+                navbarLinks.forEach(function(link) {
+                    // 只隐藏子导航，不隐藏一级导航
+                    if (link.textContent.trim() === '项目报价管理' || 
+                        link.textContent.trim() === 'AI问答' ||
+                        link.textContent.trim() === '启泰智能体' ||
+                        link.textContent.trim() === '角色管理') {
+                        link.style.display = 'none';
+                    }
+                });
+            }
+        });
+        
+        // 为指派按钮添加点击事件
+        document.querySelectorAll('.assign-btn').forEach(function(btn) {
+            // 只对非未接受状态的按钮添加这个事件
+            if (btn.textContent.trim() !== '未接受') {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 这里可以添加指派逻辑，例如弹出指派对话框
+                    alert('请选择指派人员');
+                    // 模拟指派成功
+                    setTimeout(function() {
+                        btn.textContent = '已指派';
+                        btn.style.color = '#52c41a';
+                    }, 1000);
+                });
+            }
+        });
+        
+        // 为数据看板导航添加点击事件
+        document.querySelectorAll('.navbar a').forEach(function(link) {
+            if (link.textContent.trim() === '数据看板') {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    alert('功能正在开放中');
+                });
+            }
+        });
+        
+        // 模态对话框功能
+        const modal = document.getElementById('confirmModal');
+        const closeBtn = document.querySelector('.close');
+        const cancelBtn = document.querySelector('.modal-btn.cancel');
+        const confirmBtn = document.querySelector('.modal-btn.confirm');
+        let currentBtn = null;
+        
+        // 打开模态对话框
+        function openModal(btn) {
+            currentBtn = btn;
+            modal.style.display = 'block';
+        }
+        
+        // 关闭模态对话框
+        function closeModal() {
+            modal.style.display = 'none';
+            currentBtn = null;
+        }
+        
+        // 关闭按钮点击事件
+        closeBtn.addEventListener('click', closeModal);
+        
+        // 取消按钮点击事件
+        cancelBtn.addEventListener('click', closeModal);
+        
+        // 确认按钮点击事件
+        confirmBtn.addEventListener('click', function() {
+            if (currentBtn) {
+                currentBtn.textContent = '已接受';
+                currentBtn.style.color = '#52c41a';
+            }
+            closeModal();
+        });
+        
+        // 点击模态对话框外部关闭
+        window.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+        
+        // 为去指派链接添加点击事件
+        document.querySelectorAll('.assign-btn').forEach(function(btn) {
+            if (btn.textContent.trim() === '去指派') {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 跳转到指派页面
+                    window.location.href = 'assign.html';
+                });
+            } else if (btn.textContent.trim() === '未接受') {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // 打开自定义模态对话框
+                    openModal(this);
+                });
+            }
+        });
+        
+        // 为查看详情链接添加点击事件
+        document.querySelectorAll('.detail-btn').forEach(function(btn) {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                // 跳转到已接受-查看详情页面
+                window.location.href = 'accepted-execution.html';
+            });
+        });
+        
+        // 搜索功能
+        document.querySelector('.search-btn').addEventListener('click', function() {
+            const taskName = document.querySelector('input[placeholder="输入任务名称"]').value;
+            
+            // 过滤任务列表
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(function(row) {
+                const rowProjectName = row.cells[1].textContent;
+                
+                // 检查任务名称
+                const taskNameMatch = !taskName || rowProjectName.includes(taskName);
+                
+                // 显示或隐藏行
+                if (taskNameMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // 重置功能
+        document.querySelector('.reset-btn').addEventListener('click', function() {
+            // 重置任务名称输入
+            document.querySelector('input[placeholder="输入任务名称"]').value = '';
+            
+            // 显示所有行
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach(function(row) {
+                row.style.display = '';
+            });
+        });
+        
+
+        
+
+    </script>
+</body>
+</html>

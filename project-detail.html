@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目详情</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left img {
+            height: 36px;
+            margin-right: 8px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .container {
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .back-btn {
+            margin-right: 16px;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            color: #666;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background-color: #e8e8e8;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .project-info {
+            margin-bottom: 32px;
+        }
+        
+        .info-section {
+            margin-bottom: 24px;
+        }
+        
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+        
+        .info-item {
+            display: flex;
+            margin-bottom: 12px;
+        }
+        
+        .info-label {
+            width: 120px;
+            font-size: 14px;
+            color: #666;
+            margin-right: 16px;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            color: #333;
+            flex: 1;
+        }
+        
+
+        
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .action-btn {
+            padding: 10px 24px;
+            margin-left: 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn {
+            background-color: white;
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+        
+        .edit-btn:hover {
+            background-color: #e6f7ff;
+        }
+        
+        .delete-btn {
+            background-color: white;
+            color: #f5222d;
+            border-color: #f5222d;
+        }
+        
+        .delete-btn:hover {
+            background-color: #fff1f0;
+        }
+        
+        .quote-btn {
+            background-color: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+        .quote-btn:hover {
+            background-color: #40a9ff;
+        }
+        
+        .node-section {
+            margin-bottom: 32px;
+        }
+        
+        .node-container {
+            display: flex;
+            gap: 32px;
+        }
+        
+        .node-steps {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px;
+            background-color: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .node-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .node-step:hover {
+            background-color: #e6f7ff;
+        }
+        
+        .node-step.active {
+            background-color: #e6f7ff;
+            border: 1px solid #1890ff;
+        }
+        
+        .node-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        
+        .node-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .node-status {
+            font-size: 12px;
+            margin-top: 4px;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        .node-step.completed .node-status {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .node-step.in-progress .node-status {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .node-arrow {
+            font-size: 20px;
+            color: #999;
+        }
+        
+        .node-arrow.completed {
+            color: #52c41a;
+        }
+        
+        .node-arrow.active {
+            color: #1890ff;
+        }
+        
+        .node-step.completed {
+            background-color: #f6ffed;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .node-step.in-progress {
+            background-color: #e6f7ff;
+            border: 1px solid #91d5ff;
+        }
+        
+        .node-details {
+            flex: 1;
+            padding: 24px;
+            background-color: #fafafa;
+            border-radius: 8px;
+        }
+        
+        .node-detail-content {
+            display: none;
+        }
+        
+        .node-detail-content.active {
+            display: block;
+        }
+        
+        .node-detail-content h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+        }
+        
+        .node-detail-content p {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 16px;
+        }
+        
+        .view-btn {
+            padding: 8px 16px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .view-btn:hover {
+            background-color: #40a9ff;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .node-container {
+                flex-direction: column;
+            }
+            
+            .node-steps {
+                flex-wrap: wrap;
+            }
+            
+            .node-arrow {
+                display: none;
+            }
+        }
+        
+
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <img src="https://i.imgur.com/keyTimeLogo.png" alt="keyTime启泰报价">
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="breadcrumb">首页 / 项目报价 / 项目详情</div>
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">返回</button>
+                <h2 id="projectName">五模模具报价案例 A001</h2>
+            </div>
+            
+            <div class="node-section">
+                <div class="section-title">节点信息</div>
+                <div class="node-container">
+                    <div class="node-steps">
+                        <div class="node-step active completed" data-node="ai-search">
+                            <div class="node-icon">🔍</div>
+                            <div class="node-name">AI检索</div>
+                            <div class="node-status">已完成</div>
+                        </div>
+                        <div class="node-arrow completed">→</div>
+                        <div class="node-step completed" data-node="smart-quote">
+                            <div class="node-icon">💡</div>
+                            <div class="node-name">智能报价</div>
+                            <div class="node-status">已完成</div>
+                        </div>
+                        <div class="node-arrow active">→</div>
+                        <div class="node-step active in-progress" data-node="quote-review">
+                            <div class="node-icon">✓</div>
+                            <div class="node-name">报价审核</div>
+                            <div class="node-status">进行中</div>
+                        </div>
+                    </div>
+                    <div class="node-details">
+                        <div id="ai-search-detail" class="node-detail-content active">
+                            <h4>AI检索详情</h4>
+                            <p>AI检索阶段已完成，共检索到10个相似案例，匹配度最高的3个案例已用于参考。</p>
+                            <button class="view-btn" onclick="viewAiSearch()">查看检索结果</button>
+                        </div>
+                        <div id="smart-quote-detail" class="node-detail-content">
+                            <h4>智能报价详情</h4>
+                            <p>智能报价阶段已完成，系统根据AI检索结果和历史数据生成了初步报价。</p>
+                            <button class="view-btn" onclick="viewSmartQuote()">查看报价明细</button>
+                        </div>
+                        <div id="quote-review-detail" class="node-detail-content">
+                            <h4>报价审核详情</h4>
+                            <p>报价审核阶段进行中，审核人员正在对智能报价结果进行评估和调整。</p>
+                            <button class="view-btn" onclick="viewQuoteReview()">查看审核进度</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="project-info">
+                <div class="info-section">
+                    <div class="section-title">基本信息</div>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">项目编号：</div>
+                            <div class="info-value">PJ001</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">项目名称：</div>
+                            <div class="info-value">五模模具报价案例 A001</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">客户名称：</div>
+                            <div class="info-value">比亚迪汽车</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">项目类型：</div>
+                            <div class="info-value">模具报价</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">报价金额：</div>
+                            <div class="info-value">¥128,000</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">项目状态：</div>
+                            <div class="info-value">进行中</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">创建时间：</div>
+                            <div class="info-value">2026-01-15</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">负责人：</div>
+                            <div class="info-value">张三</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <div class="section-title">项目描述</div>
+                    <div class="info-value">
+                        本项目为比亚迪汽车五模模具报价案例，包括模具设计、制造、调试等环节。项目要求严格按照客户技术要求进行报价，确保报价准确性和竞争力。
+                    </div>
+                </div>
+                
+                <div class="info-section">
+                    <div class="section-title">产品图片</div>
+                    <div style="margin-bottom: 24px; padding: 16px; background-color: #f5f5f5; border-radius: 4px;">
+                        <h4 style="margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #333;">上传图片的要求：</h4>
+                        <ul style="list-style: disc; padding-left: 20px; font-size: 14px; color: #666;">
+                            <li>图片格式：JPG、PNG、JPEG</li>
+                            <li>图片大小：不超过5MB</li>
+                            <li>图片分辨率：建议1920×1080</li>
+                            <li>图片内容：清晰、无水印、正面视角</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 上传产品图 -->
+                    <div class="upload-section" style="margin-bottom: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="font-size: 14px; font-weight: 600; color: #333;">上传产品图</h4>
+                            <span style="font-size: 12px; color: #999;">要求：必须上传；至少一张；最多上传2张</span>
+                        </div>
+                        <div class="upload-area" style="border: 2px dashed #d9d9d9; border-radius: 4px; padding: 24px; text-align: center; background-color: #fafafa; transition: all 0.3s ease;">
+                            <input type="file" id="product-images" accept="image/*" multiple style="display: none;" onchange="handleProductImageUpload(this)">
+                            <button class="action-btn edit-btn" onclick="document.getElementById('product-images').click()" style="margin-bottom: 12px;">点击上传</button>
+                            <p style="font-size: 12px; color: #999;">或拖拽图片到此处</p>
+                            <div id="product-image-preview" class="image-preview" style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 多视角图 -->
+                    <div class="upload-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="font-size: 14px; font-weight: 600; color: #333;">多视角图</h4>
+                            <span style="font-size: 12px; color: #999;">要求：可以不上传；最多上传8张</span>
+                        </div>
+                        <div class="upload-area" style="border: 2px dashed #d9d9d9; border-radius: 4px; padding: 24px; text-align: center; background-color: #fafafa; transition: all 0.3s ease;">
+                            <input type="file" id="multi-view-images" accept="image/*" multiple style="display: none;" onchange="handleMultiViewImageUpload(this)">
+                            <button class="action-btn edit-btn" onclick="document.getElementById('multi-view-images').click()" style="margin-bottom: 12px;">点击上传</button>
+                            <p style="font-size: 12px; color: #999;">或拖拽图片到此处</p>
+                            <div id="multi-view-image-preview" class="image-preview" style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+            
+            <div class="action-buttons">
+                <button class="action-btn edit-btn">编辑</button>
+                <button class="action-btn delete-btn">删除</button>
+                <button class="action-btn quote-btn" onclick="goToQuote()">查看报价</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'project-list.html';
+        }
+        
+        // 跳转到零件报价页面
+        function goToQuote() {
+            window.location.href = 'part-info.html';
+        }
+        
+        // 切换节点
+        function switchNode(nodeId) {
+            // 移除所有节点的active状态
+            document.querySelectorAll('.node-step').forEach(function(step) {
+                step.classList.remove('active');
+            });
+            
+            // 添加当前节点的active状态
+            document.querySelector('[data-node="' + nodeId + '"]').classList.add('active');
+            
+            // 隐藏所有详情内容
+            document.querySelectorAll('.node-detail-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+            
+            // 显示当前节点的详情内容
+            document.getElementById(nodeId + '-detail').classList.add('active');
+        }
+        
+        // 查看AI检索结果
+        function viewAiSearch() {
+            alert('功能开放中');
+        }
+        
+        // 查看智能报价
+        function viewSmartQuote() {
+            alert('功能开放中');
+        }
+        
+        // 查看报价审核
+        function viewQuoteReview() {
+            alert('功能开放中');
+        }
+        
+        // 处理产品图片上传
+        function handleProductImageUpload(input) {
+            const files = input.files;
+            const previewContainer = document.getElementById('product-image-preview');
+            
+            if (files.length > 2) {
+                alert('产品图最多只能上传2张！');
+                input.value = '';
+                return;
+            }
+            
+            previewContainer.innerHTML = '';
+            const uploadedImages = [];
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    uploadedImages.push(imgData);
+                    
+                    const preview = document.createElement('div');
+                    preview.style.cssText = 'width: 120px; height: 120px; border: 1px solid #e8e8e8; border-radius: 4px; overflow: hidden; position: relative;';
+                    
+                    const img = document.createElement('img');
+                    img.src = imgData;
+                    img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '×';
+                    deleteBtn.style.cssText = 'position: absolute; top: 4px; right: 4px; background-color: rgba(255, 0, 0, 0.7); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 14px; cursor: pointer;';
+                    
+                    deleteBtn.addEventListener('click', function() {
+                        preview.remove();
+                        updateLocalStorageImages();
+                    });
+                    
+                    preview.appendChild(img);
+                    preview.appendChild(deleteBtn);
+                    previewContainer.appendChild(preview);
+                    
+                    if (uploadedImages.length === files.length) {
+                        localStorage.setItem('uploadedProductImages', JSON.stringify(uploadedImages));
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function updateLocalStorageImages() {
+            const previewContainer = document.getElementById('product-image-preview');
+            const images = [];
+            previewContainer.querySelectorAll('img').forEach(img => {
+                images.push(img.src);
+            });
+            localStorage.setItem('uploadedProductImages', JSON.stringify(images));
+        }
+        
+        // 处理多视角图片上传
+        function handleMultiViewImageUpload(input) {
+            const files = input.files;
+            const previewContainer = document.getElementById('multi-view-image-preview');
+            const existingImages = previewContainer.children.length;
+            
+            if (existingImages + files.length > 8) {
+                alert('多视角图最多只能上传8张！');
+                input.value = '';
+                return;
+            }
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const preview = document.createElement('div');
+                    preview.style.cssText = 'width: 100px; height: 100px; border: 1px solid #e8e8e8; border-radius: 4px; overflow: hidden; position: relative;';
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '×';
+                    deleteBtn.style.cssText = 'position: absolute; top: 4px; right: 4px; background-color: rgba(255, 0, 0, 0.7); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 14px; cursor: pointer;';
+                    
+                    deleteBtn.addEventListener('click', function() {
+                        preview.remove();
+                    });
+                    
+                    preview.appendChild(img);
+                    preview.appendChild(deleteBtn);
+                    previewContainer.appendChild(preview);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // 添加拖拽功能
+        document.querySelectorAll('.upload-area').forEach(area => {
+            area.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#1890ff';
+                this.style.backgroundColor = '#e6f7ff';
+            });
+            
+            area.addEventListener('dragleave', function() {
+                this.style.borderColor = '#d9d9d9';
+                this.style.backgroundColor = '#fafafa';
+            });
+            
+            area.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#d9d9d9';
+                this.style.backgroundColor = '#fafafa';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    if (this.querySelector('#product-images')) {
+                        document.getElementById('product-images').files = files;
+                        handleProductImageUpload(document.getElementById('product-images'));
+                    } else if (this.querySelector('#multi-view-images')) {
+                        document.getElementById('multi-view-images').files = files;
+                        handleMultiViewImageUpload(document.getElementById('multi-view-images'));
+                    }
+                }
+            });
+        });
+        
+        // 页面加载时初始化节点切换事件
+        window.onload = function() {
+            document.querySelectorAll('.node-step').forEach(function(step) {
+                step.addEventListener('click', function() {
+                    const nodeId = this.getAttribute('data-node');
+                    switchNode(nodeId);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

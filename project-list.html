@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目列表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left img {
+            height: 36px;
+            margin-right: 8px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .container {
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .back-btn {
+            margin-right: 16px;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            color: #666;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background-color: #e8e8e8;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .search-bar {
+            margin-bottom: 24px;
+            padding: 16px;
+            background-color: #fafafa;
+            border-radius: 6px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .search-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        
+        .search-row label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .search-row input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+        
+        .search-row input[type="text"]:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .search-btn {
+            padding: 8px 20px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-btn:hover {
+            background-color: #40a9ff;
+        }
+        
+        .reset-btn {
+            padding: 8px 20px;
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .projects-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        
+        .projects-table th,
+        .projects-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .projects-table th {
+            background-color: #fafafa;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #e8e8e8;
+        }
+        
+        .projects-table tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .project-name {
+            color: #1890ff;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        .project-name:hover {
+            color: #40a9ff;
+            text-decoration: underline;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .status-badge.pending {
+            background-color: #fff7e6;
+            color: #fa8c16;
+        }
+        
+        .status-badge.processing {
+            background-color: #e6f7ff;
+            color: #1890ff;
+        }
+        
+        .status-badge.completed {
+            background-color: #f6ffed;
+            color: #52c41a;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .pagination-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .page-numbers {
+            display: flex;
+        }
+        
+        .page-number {
+            padding: 6px 12px;
+            border: 1px solid #d9d            margin-right:9d9;
+ 8px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-number:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .page-number.active {
+            background-color: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+        
+
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <img src="https://i.imgur.com/keyTimeLogo.png" alt="keyTime启泰报价">
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="breadcrumb">首页 / 项目报价 / 项目列表</div>
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">返回</button>
+                <h2>项目报价</h2>
+            </div>
+            
+            <div class="search-bar">
+                <div class="search-row">
+                    <div>
+                        <label>项目名称：</label>
+                        <input type="text" id="projectNameInput" placeholder="输入项目名称">
+                    </div>
+                    <div>
+                        <label>客户名称：</label>
+                        <input type="text" id="customerNameInput" placeholder="输入客户名称">
+                    </div>
+                    <button class="search-btn" onclick="searchProjects()">查询</button>
+                    <button class="reset-btn" onclick="resetSearch()">重置</button>
+                </div>
+            </div>
+            
+            <table class="projects-table">
+                <thead>
+                    <tr>
+                        <th>项目编号</th>
+                        <th>项目名称</th>
+                        <th>客户名称</th>
+                        <th>项目类型</th>
+                        <th>项目状态</th>
+                        <th>创建时间</th>
+                    </tr>
+                </thead>
+                <tbody id="projectTableBody">
+                    <tr>
+                        <td>PJ001</td>
+                        <td><span class="project-name" onclick="goToQuote()">五模模具报价案例 A001</span></td>
+                        <td>比亚迪汽车</td>
+                        <td>模具报价</td>
+                        <td><span class="status-badge processing">进行中</span></td>
+                        <td>2026-01-15</td>
+                    </tr>
+                    <tr>
+                        <td>PJ002</td>
+                        <td><span class="project-name" onclick="goToQuote()">汽车冲压件报价 B002</span></td>
+                        <td>长城汽车</td>
+                        <td>冲压报价</td>
+                        <td><span class="status-badge pending">待处理</span></td>
+                        <td>2026-02-20</td>
+                    </tr>
+                    <tr>
+                        <td>PJ003</td>
+                        <td><span class="project-name" onclick="goToQuote()">精密模具报价 C003</span></td>
+                        <td>吉利汽车</td>
+                        <td>模具报价</td>
+                        <td><span class="status-badge completed">已完成</span></td>
+                        <td>2026-01-10</td>
+                    </tr>
+                    <tr>
+                        <td>PJ004</td>
+                        <td><span class="project-name" onclick="goToQuote()">注塑模具报价 D004</span></td>
+                        <td>奇瑞汽车</td>
+                        <td>模具报价</td>
+                        <td><span class="status-badge processing">进行中</span></td>
+                        <td>2026-03-01</td>
+                    </tr>
+                    <tr>
+                        <td>PJ005</td>
+                        <td><span class="project-name" onclick="goToQuote()">检具报价 E005</span></td>
+                        <td>上汽集团</td>
+                        <td>检具报价</td>
+                        <td><span class="status-badge pending">待处理</span></td>
+                        <td>2026-03-05</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                <div class="pagination-info">共 5 条记录</div>
+                <div class="page-numbers">
+                    <div class="page-number active">1</div>
+                    <div class="page-number">2</div>
+                    <div class="page-number">3</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'main.html';
+        }
+        
+        // 跳转到项目详情页面
+        function goToQuote() {
+            window.location.href = 'project-detail.html';
+        }
+        
+
+        
+        // 查询功能
+        function searchProjects() {
+            const projectName = document.getElementById('projectNameInput').value;
+            const customerName = document.getElementById('customerNameInput').value;
+            const rows = document.querySelectorAll('#projectTableBody tr');
+            
+            rows.forEach(function(row) {
+                const rowProjectName = row.cells[1].textContent;
+                const rowCustomerName = row.cells[2].textContent;
+                
+                if ((projectName && rowProjectName.indexOf(projectName) === -1) ||
+                    (customerName && rowCustomerName.indexOf(customerName) === -1)) {
+                    row.style.display = 'none';
+                } else {
+                    row.style.display = '';
+                }
+            });
+        }
+        
+        // 重置搜索
+        function resetSearch() {
+            document.getElementById('projectNameInput').value = '';
+            document.getElementById('customerNameInput').value = '';
+            const rows = document.querySelectorAll('#projectTableBody tr');
+            rows.forEach(function(row) {
+                row.style.display = '';
+            });
+        }
+        
+        // 分页点击事件
+        document.querySelectorAll('.page-number').forEach(function(pageNum) {
+            pageNum.addEventListener('click', function() {
+                document.querySelectorAll('.page-number').forEach(function(p) {
+                    p.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

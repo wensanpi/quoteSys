@@ -1,0 +1,2633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户信息</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航 */
+        .top-nav {
+            background-color: white;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left a {
+            margin-right: 16px;
+            text-decoration: none;
+            color: #1890ff;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .user-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #ff4d4f;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff7875;
+        }
+        
+        /* 主容器 */
+        .container {
+            display: flex;
+            margin-top: 140px;
+            min-height: calc(100vh - 140px);
+        }
+        
+        /* 左侧分类导航 */
+        .category-nav {
+            width: 120px;
+            background-color: #f0f0f0;
+            padding: 16px 0;
+            position: fixed;
+            top: 140px;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            z-index: 101;
+        }
+        
+        .category-nav h3 {
+            color: #333;
+            font-size: 14px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            padding: 0 12px;
+        }
+        
+        .category-nav ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .category-nav li {
+            margin-bottom: 4px;
+        }
+        
+        .category-nav a {
+            display: block;
+            color: #666;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 10px 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .category-nav a:hover {
+            color: #1890ff;
+            background-color: #e6f7ff;
+        }
+        
+        .category-nav a.active {
+            color: white;
+            background-color: #1890ff;
+        }
+        
+        /* 右侧详细内容 */
+        .detail-content {
+            flex: 1;
+            margin-left: 120px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        /* 逻辑选择 */
+        .logic-select {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logic-select label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logic-select select {
+            padding: 4px 8px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        /* 客户信息 */
+        .customer-info {
+            background-color: white;
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .customer-info h2 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        /* 客户信息部分 */
+        .section {
+            margin-bottom: 24px;
+        }
+        
+        .section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+        
+        /* 表格样式 */
+        .cost-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        .cost-table td {
+            padding: 8px 12px;
+            border: 1px solid #e8e8e8;
+            text-align: left;
+        }
+        
+        .cost-table tr td:nth-child(1),
+        .cost-table tr td:nth-child(4),
+        .cost-table tr td:nth-child(5) {
+            font-weight: 600;
+            background-color: #fafafa;
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 80px;
+        }
+        
+        .btn-default {
+            background-color: white;
+            color: #666;
+        }
+        
+        .btn-default:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+            box-shadow: 0 2px 4px rgba(24, 144, 255, 0.1);
+        }
+        
+
+        
+
+        
+
+    </style>
+    <script>
+        // 导航切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.category-nav a');
+            const contentDiv = document.querySelector('.detail-content');
+            
+            // 通用头部内容
+            const headerContent = `
+            `;
+            
+            // 客户信息内容
+            const customerInfoContent = headerContent + `
+                <!-- 客户信息 -->
+                <div class="customer-info">
+                    <h2>客户信息</h2>
+                    
+                    <!-- 客户信息表格 -->
+                    <div class="section">
+                        <table class="cost-table">
+                            <tbody>
+                                <tr>
+                                    <td>客户区域</td>
+                                    <td><input type="text" value="欧洲区" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>客户名称 <span style="color: red;">*</span> 调用【客户标准】表格</td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;">
+                                        <option value="ME德" selected>ME德</option>
+                                        <option value="ME西">ME西</option>
+                                    </select></td>
+                                </tr>
+                                <tr>
+                                    <td>零件编号 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="CPD260029" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;"></td>
+                                </tr>
+                                <tr>
+                                    <td>邮件交号</td>
+                                    <td><input type="text" value="14" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>出模交期</td>
+                                    <td><input type="text" value="21" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>报价冲床</td>
+                                    <td><input type="text" value="冲床630" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>客户冲床 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="420吨" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 料带信息内容
+            const materialStripContent = headerContent + `
+                <!-- 料带信息 -->
+                <div class="customer-info">
+                    <h2>料带信息</h2>
+                    
+                    <!-- 料带信息表格 -->
+                    <div class="section">
+                        <table class="cost-table">
+                            <tbody>
+                                <tr>
+                                    <td>零件尺寸 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="93" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required></td>
+                                    <td><input type="text" value="68" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required></td>
+                                    <td><input type="text" value="8" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required></td>
+                                    <td>料厚 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="1.5" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required></td>
+                                </tr>
+                                <tr>
+                                    <td>展开尺寸</td>
+                                    <td><input type="text" value="" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td>料宽 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="785" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>产品难度 <span style="color: red;">*</span></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required>
+                                        <option value="A">A</option>
+                                        <option value="B">B</option>
+                                        <option value="C">C</option>
+                                        <option value="D" selected>D</option>
+                                        <option value="E">E</option>
+                                        <option value="F">F</option>
+                                        <option value="C校准">C校准</option>
+                                    </select></td>
+                                    <td>产品材质 <span style="color: red;">*</span></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;" required>
+                                        <option value="钢材" selected>钢材</option>
+                                        <option value="铝材">铝材</option>
+                                    </select></td>
+                                    <td>步距 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="140" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required></td>
+                                </tr>
+                                <tr>
+                                    <td>出件数 <span style="color: red;">*</span></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;" required>
+                                        <option value="1out">1out</option>
+                                        <option value="L+R">L+R</option>
+                                        <option value="2outsame" selected>2outsame</option>
+                                        <option value="2outdft">2outdft</option>
+                                        <option value="2L+2R">2L+2R</option>
+                                        <option value="3out">3out</option>
+                                        <option value="4out">4out</option>
+                                    </select></td>
+                                    <td>材料利用率</td>
+                                    <td><input type="text" value="8.81%" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td>料带总长度</td>
+                                    <td><input type="text" value="2100" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>总工序数</td>
+                                    <td><input type="text" value="15" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td>产品总重</td>
+                                    <td><input type="text" value="0.114Kg" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td>模具宽度</td>
+                                    <td><input type="text" value="2M-3M" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>成型站数</td>
+                                    <td><input type="text" value="5" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td>左件重</td>
+                                    <td><input type="text" value="0.057Kg" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;"></td>
+                                    <td>制造工种</td>
+                                    <td><input type="text" value="中工" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td>冲孔个数 <span style="color: red;">*</span></td>
+                                    <td><input type="text" value="0" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required></td>
+                                    <td>右件重</td>
+                                    <td><input type="text" value="0.057Kg" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;"></td>
+                                    <td>面积</td>
+                                    <td><input type="text" value="299mm" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 模具信息内容
+            const moldInfoContent = headerContent + `
+                <!-- 模具信息 -->
+                <div class="customer-info">
+                    <h2>模具信息</h2>
+                    
+                    <!-- 模具信息表格 -->
+                    <div class="section">
+                        <table class="cost-table">
+                            <tbody>
+                                <tr>
+                                    <td>模具类型 <span style="color: red;">*</span></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required>
+                                        <option value="钢板连续模" selected>钢板连续模</option>
+                                        <option value="铸件连续模">铸件连续模</option>
+                                    </select></td>
+                                </tr>
+                                <tr>
+                                    <td>模具风格 <span style="color: red;">*</span></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;" required>
+                                        <option value="A类" selected>A类</option>
+                                        <option value="B类">B类</option>
+                                        <option value="C类">C类</option>
+                                        <option value="D类">D类</option>
+                                    </select></td>
+                                </tr>
+                                <tr>
+                                    <td>模具寿命 <span style="color: red;">*</span></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px; color: red;" required>
+                                        <option value="10万次">10万次</option>
+                                        <option value="20万次">20万次</option>
+                                        <option value="50万次">50万次</option>
+                                        <option value="100万次" selected>100万次</option>
+                                    </select></td>
+                                </tr>
+                                <tr>
+                                    <td>模具尺寸（系统自动生成）</td>
+                                    <td>2300mm × 1300mm × 698mm</td>
+                                </tr>
+                                <tr>
+                                    <td>模具重量</td>
+                                    <td>9200Kg</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 工序信息内容
+            const processInfoContent = headerContent + `
+                <!-- 工序信息 -->
+                <div class="customer-info">
+                    <h2>工序（对接【标准工序】表格）</h2>
+                    
+                    <!-- 工序信息表格 -->
+                    <div class="section">
+                        <table class="cost-table">
+                            <tbody>
+                                <tr>
+                                    <td><input type="text" value="OP10" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP20" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP30" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP40" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP50" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP60" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP70" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP80" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP90" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" selected>切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" selected>切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" selected>切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" selected>切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" value="OP100" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP110" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP120" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP130" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP140" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP150" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP160" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP170" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP180" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                                <tr>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" selected>冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" selected>冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                    <td><select style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;">
+                                        <option value="冲孔" >冲孔</option>
+                                        <option value="切边" >切边</option>
+                                    </select></td>
+                                </tr>
+                                <tr style="border-top: 2px solid green;">
+                                    <td><input type="text" value="OP190" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP200" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP250" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP260" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP230" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP240" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP250" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP260" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                    <td><input type="text" value="OP260" style="width: 100%; padding: 4px; border: 1px solid #d9d9d9; border-radius: 4px;"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 产品图信息内容
+            const productImageContent = headerContent + `
+                <!-- 产品图信息 -->
+                <div class="customer-info">
+                    <h2>产品图片</h2>
+                    
+                    <!-- 上传图片的要求 -->
+                    <div style="margin-bottom: 24px; padding: 16px; background-color: #f5f5f5; border-radius: 4px;">
+                        <h4 style="margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #333;">上传图片的要求：</h4>
+                        <ul style="list-style: disc; padding-left: 20px; font-size: 14px; color: #666;">
+                            <li>图片格式：JPG、PNG、JPEG</li>
+                            <li>图片大小：不超过5MB</li>
+                            <li>图片分辨率：建议1920×1080</li>
+                            <li>图片内容：清晰、无水印、正面视角</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- 上传产品图 -->
+                    <div class="upload-section" style="margin-bottom: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="font-size: 14px; font-weight: 600; color: #333;">上传产品图</h4>
+                            <span style="font-size: 12px; color: #999;">要求：必须上传；至少一张；最多上传2张</span>
+                        </div>
+                        <div class="upload-area" style="border: 2px dashed #d9d9d9; border-radius: 4px; padding: 24px; text-align: center; background-color: #fafafa; transition: all 0.3s ease;">
+                            <input type="file" id="product-images" accept="image/*" multiple style="display: none;" onchange="handleProductImageUpload(this)">
+                            <button class="btn btn-default" onclick="document.getElementById('product-images').click()" style="margin-bottom: 12px;">点击上传</button>
+                            <p style="font-size: 12px; color: #999;">或拖拽图片到此处</p>
+                            <div id="product-image-preview" class="image-preview" style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- 多视角图 -->
+                    <div class="upload-section">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <h4 style="font-size: 14px; font-weight: 600; color: #333;">多视角图</h4>
+                            <span style="font-size: 12px; color: #999;">要求：可以不上传；最多上传8张</span>
+                        </div>
+                        <div class="upload-area" style="border: 2px dashed #d9d9d9; border-radius: 4px; padding: 24px; text-align: center; background-color: #fafafa; transition: all 0.3s ease;">
+                            <input type="file" id="multi-view-images" accept="image/*" multiple style="display: none;" onchange="handleMultiViewImageUpload(this)">
+                            <button class="btn btn-default" onclick="document.getElementById('multi-view-images').click()" style="margin-bottom: 12px;">点击上传</button>
+                            <p style="font-size: 12px; color: #999;">或拖拽图片到此处</p>
+                            <div id="multi-view-image-preview" class="image-preview" style="margin-top: 16px; display: flex; gap: 12px; flex-wrap: wrap;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 材料信息内容
+            const materialContent = headerContent + `
+                <!-- 材料信息 -->
+                <div class="customer-info">
+                    <h2>材料</h2>
+                    
+                    <!-- 材料表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td>材料</td>
+                                    <td>名称</td>
+                                    <td>材料牌号</td>
+                                    <td colspan="3">规格</td>
+                                    <td>重量</td>
+                                    <td>数量</td>
+                                    <td>单价</td>
+                                    <td>金额</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="3" style="vertical-align: middle;">材料-软料</td>
+                                    <td>上模座</td>
+                                    <td>A3</td>
+                                    <td>2300mm</td>
+                                    <td>1300mm</td>
+                                    <td>75mm</td>
+                                    <td>0 KG</td>
+                                    <td>0.00</td>
+                                    <td>¥6.82</td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>上下拖板</td>
+                                    <td>A3</td>
+                                    <td>1760</td>
+                                    <td>1300</td>
+                                    <td>32</td>
+                                    <td>1760 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥6.82</td>
+                                    <td>¥12,006</td>
+                                </tr>
+                                <tr>
+                                    <td>上夹板</td>
+                                    <td>P20</td>
+                                    <td>785</td>
+                                    <td>2025</td>
+                                    <td>32</td>
+                                    <td>399 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥15.40</td>
+                                    <td>¥6,149</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="6"></td>
+                                    <td>脱料板</td>
+                                    <td>P20</td>
+                                    <td>2200</td>
+                                    <td>1005</td>
+                                    <td>48</td>
+                                    <td>833 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥15.40</td>
+                                    <td>¥12,830</td>
+                                </tr>
+                                <tr>
+                                    <td>下模板</td>
+                                    <td>P20</td>
+                                    <td>240</td>
+                                    <td>1005</td>
+                                    <td>32</td>
+                                    <td>212 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥15.40</td>
+                                    <td>¥3,266</td>
+                                </tr>
+                                <tr>
+                                    <td>下垫板</td>
+                                    <td>A3</td>
+                                    <td>840</td>
+                                    <td>1005</td>
+                                    <td>42</td>
+                                    <td>278 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥6.82</td>
+                                    <td>¥1,898</td>
+                                </tr>
+                                <tr>
+                                    <td>下模座</td>
+                                    <td>A3</td>
+                                    <td>2300mm</td>
+                                    <td>1300mm</td>
+                                    <td>80</td>
+                                    <td>1878 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥6.82</td>
+                                    <td>¥12,806</td>
+                                </tr>
+                                <tr>
+                                    <td>普通垫脚</td>
+                                    <td>A3</td>
+                                    <td>1300</td>
+                                    <td>60</td>
+                                    <td>357mm</td>
+                                    <td>1639 KG</td>
+                                    <td>7.50</td>
+                                    <td>¥6.82</td>
+                                    <td>¥11,181</td>
+                                </tr>
+                                <tr>
+                                    <td>码模垫脚</td>
+                                    <td>A3</td>
+                                    <td>1550</td>
+                                    <td>80</td>
+                                    <td>357mm</td>
+                                    <td>1390 KG</td>
+                                    <td>4.00</td>
+                                    <td>¥6.82</td>
+                                    <td>¥9,480</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="4" style="vertical-align: middle;">材料-硬料</td>
+                                    <td>下托板</td>
+                                    <td>A3</td>
+                                    <td>2300</td>
+                                    <td>1500</td>
+                                    <td>32</td>
+                                    <td>867 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥6.82</td>
+                                    <td>¥5,910</td>
+                                </tr>
+                                <tr>
+                                    <td>切边刀口</td>
+                                    <td>D2(Cr12MoV1)</td>
+                                    <td>835</td>
+                                    <td>140</td>
+                                    <td>125</td>
+                                    <td>115 KG</td>
+                                    <td>1.00</td>
+                                    <td>¥40.00</td>
+                                    <td>¥4,600</td>
+                                </tr>
+                                <tr>
+                                    <td>切边刀口</td>
+                                    <td>D2(Cr12MoV1)</td>
+                                    <td>785</td>
+                                    <td>140</td>
+                                    <td>38</td>
+                                    <td>49 KG</td>
+                                    <td>1.50</td>
+                                    <td>¥40.00</td>
+                                    <td>¥1,968</td>
+                                </tr>
+                                <tr>
+                                    <td>成型公</td>
+                                    <td>D2(Cr12MoV1)</td>
+                                    <td>785</td>
+                                    <td>140</td>
+                                    <td>146</td>
+                                    <td>441 KG</td>
+                                    <td>3.50</td>
+                                    <td>¥40.00</td>
+                                    <td>¥17,634</td>
+                                </tr>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td>材料</td>
+                                    <td>其他</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>0 KG</td>
+                                    <td></td>
+                                    <td>¥2,991</td>
+                                </tr>
+                                <tr style="background-color: #e6f7ff;">
+                                    <td colspan="9" style="text-align: right; font-weight: bold;">合计价格：</td>
+                                    <td style="font-weight: bold;">¥2,233</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 标准件信息内容
+            const standardPartsContent = headerContent + `
+                <!-- 标准件信息 -->
+                <div class="customer-info">
+                    <h2>标准件</h2>
+                    
+                    <!-- 标准件表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td>标准件</td>
+                                    <td>名称</td>
+                                    <td>牌号</td>
+                                    <td colspan="2">规格</td>
+                                    <td>数量</td>
+                                    <td>单价</td>
+                                    <td>金额</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="18" style="vertical-align: middle;">标准件</td>
+                                    <td>脱料氮气</td>
+                                    <td>kaller</td>
+                                    <td></td>
+                                    <td>X1000-80</td>
+                                    <td>44</td>
+                                    <td>¥700.00</td>
+                                    <td>¥30,800.00</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>成型氮气</td>
+                                    <td>kaller</td>
+                                    <td></td>
+                                    <td>X2400-80</td>
+                                    <td>9</td>
+                                    <td>¥1,050.00</td>
+                                    <td>¥9,450.00</td>
+                                </tr>
+                                <tr style="background-color: #e6f7ff;">
+                                    <td>浮料氮气</td>
+                                    <td>kaller</td>
+                                    <td></td>
+                                    <td>X500-80</td>
+                                    <td>14</td>
+                                    <td>¥530.00</td>
+                                    <td>¥7,420.00</td>
+                                </tr>
+                                <tr>
+                                    <td>外导柱/套</td>
+                                    <td>Fibro原</td>
+                                    <td></td>
+                                    <td>Φ63</td>
+                                    <td>4</td>
+                                    <td>¥2,016.00</td>
+                                    <td>¥8,064.00</td>
+                                </tr>
+                                <tr>
+                                    <td>脱料板导向</td>
+                                    <td>Fibro原</td>
+                                    <td></td>
+                                    <td>Φ40</td>
+                                    <td>20</td>
+                                    <td>¥1,179.00</td>
+                                    <td>¥23,580.00</td>
+                                </tr>
+                                <tr>
+                                    <td>抬料板导向</td>
+                                    <td>Fibro原</td>
+                                    <td></td>
+                                    <td>Φ25</td>
+                                    <td>20</td>
+                                    <td>¥638.00</td>
+                                    <td>¥12,760.00</td>
+                                </tr>
+                                <tr>
+                                    <td>预压销</td>
+                                    <td>#N/A</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>滑块</td>
+                                    <td>Sankyo原</td>
+                                    <td></td>
+                                    <td>UCM SG80-(0o-65o)</td>
+                                    <td>0</td>
+                                    <td>¥6,909.00</td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>侧切滑块</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>侧冲孔滑块</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>冲孔球锁组件</td>
+                                    <td>Dayton原</td>
+                                    <td></td>
+                                    <td>BRT10</td>
+                                    <td>2</td>
+                                    <td>¥425.00</td>
+                                    <td>¥850.00</td>
+                                </tr>
+                                <tr>
+                                    <td>氮气系统</td>
+                                    <td>管路系统</td>
+                                    <td></td>
+                                    <td>中型</td>
+                                    <td>0</td>
+                                    <td>¥6,000.00</td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>吊模块</td>
+                                    <td>Fibro原</td>
+                                    <td></td>
+                                    <td>2133.11.032</td>
+                                    <td>8</td>
+                                    <td>¥2,996.00</td>
+                                    <td>¥23,968.00</td>
+                                </tr>
+                                <tr>
+                                    <td>振动器</td>
+                                    <td>睿供</td>
+                                    <td></td>
+                                    <td>2199.10</td>
+                                    <td>0</td>
+                                    <td>¥0.00</td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>感应器</td>
+                                    <td>睿供</td>
+                                    <td></td>
+                                    <td>睿供</td>
+                                    <td>0</td>
+                                    <td>¥0.00</td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>接收器</td>
+                                    <td>#N/A</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr>
+                                    <td>锥形平衡块</td>
+                                    <td>#N/A</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td>其他费用</td>
+                                    <td>#N/A</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>¥3,506.76</td>
+                                </tr>
+                                <tr style="background-color: #ffcccc;">
+                                    <td colspan="7" style="text-align: right; font-weight: bold;">合计价格</td>
+                                    <td style="font-weight: bold;">¥21324324</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 制造加工段信息内容
+            const manufacturingProcessContent = headerContent + `
+                <!-- 制造加工段信息 -->
+                <div class="customer-info">
+                    <h2>制造加工段</h2>
+                    
+                    <!-- 制造加工段表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td rowspan="36" style="vertical-align: middle; text-align: center;">制造加工段</td>
+                                    <td colspan="5" style="text-align: center;">机器</td>
+                                    <td colspan="5" style="text-align: center;">人工</td>
+                                </tr>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td>工序</td>
+                                    <td>设备工时</td>
+                                    <td>直接成本单价</td>
+                                    <td>综合成本单价</td>
+                                    <td>对外报价单价</td>
+                                    <td>工序</td>
+                                    <td>人工工时</td>
+                                    <td>直接成本单价</td>
+                                    <td>综合成本单价</td>
+                                    <td>对外报价单价</td>
+                                </tr>
+                                <tr>
+                                    <td>制造工艺 (H)</td>
+                                    <td>24</td>
+                                    <td>¥3.09</td>
+                                    <td>¥12.78</td>
+                                    <td>¥14.06</td>
+                                    <td>制造工艺 (H)</td>
+                                    <td>24</td>
+                                    <td>¥32.33</td>
+                                    <td>¥33.95</td>
+                                    <td>¥37.18</td>
+                                </tr>
+                                <tr>
+                                    <td>加工评审 (H)</td>
+                                    <td>2</td>
+                                    <td>¥3.09</td>
+                                    <td>¥12.77</td>
+                                    <td>¥14.05</td>
+                                    <td>加工评审 (H)</td>
+                                    <td>2</td>
+                                    <td>¥35.56</td>
+                                    <td>¥37.34</td>
+                                    <td>¥40.90</td>
+                                </tr>
+                                <tr>
+                                    <td>编程 (H)</td>
+                                    <td>458</td>
+                                    <td>¥1.04</td>
+                                    <td>¥2.71</td>
+                                    <td>¥2.98</td>
+                                    <td>编程 (H)</td>
+                                    <td>458</td>
+                                    <td>¥35.56</td>
+                                    <td>¥37.34</td>
+                                    <td>¥40.90</td>
+                                </tr>
+                                <tr>
+                                    <td>模架龙门2米</td>
+                                    <td>0</td>
+                                    <td>¥47.07</td>
+                                    <td>¥95.56</td>
+                                    <td>¥105.11</td>
+                                    <td>模架龙门2米</td>
+                                    <td>0</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>模架龙门3米</td>
+                                    <td>0</td>
+                                    <td>¥49.62</td>
+                                    <td>¥107.92</td>
+                                    <td>¥118.71</td>
+                                    <td>模架龙门3米</td>
+                                    <td>0</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>模架龙门4米</td>
+                                    <td>0</td>
+                                    <td>¥49.62</td>
+                                    <td>¥107.79</td>
+                                    <td>¥118.57</td>
+                                    <td>模架龙门4米</td>
+                                    <td>0</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>模架龙门5米</td>
+                                    <td>0</td>
+                                    <td>¥49.62</td>
+                                    <td>¥158.95</td>
+                                    <td>¥174.84</td>
+                                    <td>模架龙门5米</td>
+                                    <td>0</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>大五轴</td>
+                                    <td>0</td>
+                                    <td>¥115.92</td>
+                                    <td>¥443.19</td>
+                                    <td>¥487.51</td>
+                                    <td>大五轴</td>
+                                    <td>0</td>
+                                    <td>¥34.81</td>
+                                    <td>¥36.55</td>
+                                    <td>¥40.03</td>
+                                </tr>
+                                <tr>
+                                    <td>大龙门(龙门)</td>
+                                    <td>0</td>
+                                    <td>¥49.62</td>
+                                    <td>¥274.34</td>
+                                    <td>¥301.78</td>
+                                    <td>大龙门(龙门)</td>
+                                    <td>0</td>
+                                    <td>¥34.81</td>
+                                    <td>¥36.55</td>
+                                    <td>¥40.03</td>
+                                </tr>
+                                <tr>
+                                    <td>龙门2米</td>
+                                    <td>137</td>
+                                    <td>¥47.07</td>
+                                    <td>¥95.56</td>
+                                    <td>¥105.11</td>
+                                    <td>龙门2米</td>
+                                    <td>69</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>龙门3米</td>
+                                    <td>137</td>
+                                    <td>¥49.62</td>
+                                    <td>¥107.92</td>
+                                    <td>¥118.71</td>
+                                    <td>龙门3米</td>
+                                    <td>69</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>龙门4米</td>
+                                    <td>0</td>
+                                    <td>¥49.62</td>
+                                    <td>¥107.79</td>
+                                    <td>¥118.57</td>
+                                    <td>龙门4米</td>
+                                    <td>0</td>
+                                    <td>¥34.26</td>
+                                    <td>¥35.97</td>
+                                    <td>¥39.40</td>
+                                </tr>
+                                <tr>
+                                    <td>模架钻床</td>
+                                    <td>114</td>
+                                    <td>¥26.64</td>
+                                    <td>¥38.46</td>
+                                    <td>¥42.31</td>
+                                    <td>模架钻床</td>
+                                    <td>114</td>
+                                    <td>¥33.89</td>
+                                    <td>¥35.58</td>
+                                    <td>¥38.97</td>
+                                </tr>
+                                <tr>
+                                    <td>大垫脚</td>
+                                    <td>69</td>
+                                    <td>¥29.11</td>
+                                    <td>¥51.23</td>
+                                    <td>¥56.35</td>
+                                    <td>大垫脚</td>
+                                    <td>34</td>
+                                    <td>¥33.07</td>
+                                    <td>¥34.72</td>
+                                    <td>¥38.03</td>
+                                </tr>
+                                <tr>
+                                    <td>小垫脚</td>
+                                    <td>46</td>
+                                    <td>¥28.00</td>
+                                    <td>¥35.70</td>
+                                    <td>¥39.27</td>
+                                    <td>小垫脚</td>
+                                    <td>23</td>
+                                    <td>¥33.07</td>
+                                    <td>¥34.72</td>
+                                    <td>¥38.03</td>
+                                </tr>
+                                <tr>
+                                    <td>表面淬火</td>
+                                    <td>18</td>
+                                    <td>¥29.65</td>
+                                    <td>¥69.79</td>
+                                    <td>¥76.77</td>
+                                    <td>表面淬火</td>
+                                    <td>18</td>
+                                    <td>¥28.00</td>
+                                    <td>¥29.40</td>
+                                    <td>¥32.20</td>
+                                </tr>
+                                <tr>
+                                    <td>铣床Q2</td>
+                                    <td>38</td>
+                                    <td>¥5.55</td>
+                                    <td>¥6.55</td>
+                                    <td>¥7.21</td>
+                                    <td>铣床Q2</td>
+                                    <td>38</td>
+                                    <td>¥33.89</td>
+                                    <td>¥35.58</td>
+                                    <td>¥38.97</td>
+                                </tr>
+                                <tr>
+                                    <td>大水磨Q2</td>
+                                    <td>38</td>
+                                    <td>¥20.30</td>
+                                    <td>¥23.78</td>
+                                    <td>¥26.16</td>
+                                    <td>大水磨Q2</td>
+                                    <td>38</td>
+                                    <td>¥35.42</td>
+                                    <td>¥37.19</td>
+                                    <td>¥40.73</td>
+                                </tr>
+                                <tr>
+                                    <td>数控大水磨</td>
+                                    <td>69</td>
+                                    <td>¥18.77</td>
+                                    <td>¥25.43</td>
+                                    <td>¥27.97</td>
+                                    <td>数控大水磨</td>
+                                    <td>69</td>
+                                    <td>¥35.42</td>
+                                    <td>¥37.19</td>
+                                    <td>¥40.73</td>
+                                </tr>
+                                <tr>
+                                    <td>精铣机</td>
+                                    <td>9</td>
+                                    <td>¥5.55</td>
+                                    <td>¥9.24</td>
+                                    <td>¥10.16</td>
+                                    <td>精铣机</td>
+                                    <td>9</td>
+                                    <td>¥33.89</td>
+                                    <td>¥35.58</td>
+                                    <td>¥38.97</td>
+                                </tr>
+                                <tr>
+                                    <td>机加钻床</td>
+                                    <td>38</td>
+                                    <td>¥5.84</td>
+                                    <td>¥10.04</td>
+                                    <td>¥11.04</td>
+                                    <td>机加钻床</td>
+                                    <td>38</td>
+                                    <td>¥33.81</td>
+                                    <td>¥35.50</td>
+                                    <td>¥38.88</td>
+                                </tr>
+                                <tr>
+                                    <td>3D精粗加工</td>
+                                    <td>153</td>
+                                    <td>¥20.35</td>
+                                    <td>¥2.89</td>
+                                    <td>¥3.18</td>
+                                    <td>3D精粗加工</td>
+                                    <td>76</td>
+                                    <td>¥33.07</td>
+                                    <td>¥34.72</td>
+                                    <td>¥38.03</td>
+                                </tr>
+                                <tr>
+                                    <td>3D精加工</td>
+                                    <td>153</td>
+                                    <td>¥33.10</td>
+                                    <td>¥2.89</td>
+                                    <td>¥3.18</td>
+                                    <td>3D精加工</td>
+                                    <td>76</td>
+                                    <td>¥33.07</td>
+                                    <td>¥34.72</td>
+                                    <td>¥38.03</td>
+                                </tr>
+                                <tr>
+                                    <td>小五轴</td>
+                                    <td>12</td>
+                                    <td>¥80.40</td>
+                                    <td>¥117.83</td>
+                                    <td>¥129.61</td>
+                                    <td>小五轴</td>
+                                    <td>6</td>
+                                    <td>¥34.81</td>
+                                    <td>¥36.55</td>
+                                    <td>¥40.03</td>
+                                </tr>
+                                <tr>
+                                    <td>2D小机</td>
+                                    <td>275</td>
+                                    <td>¥14.90</td>
+                                    <td>¥2.89</td>
+                                    <td>¥3.18</td>
+                                    <td>2D小机</td>
+                                    <td>137</td>
+                                    <td>¥33.09</td>
+                                    <td>¥34.75</td>
+                                    <td>¥38.06</td>
+                                </tr>
+                                <tr>
+                                    <td>2D大机</td>
+                                    <td>61</td>
+                                    <td>¥27.24</td>
+                                    <td>¥2.89</td>
+                                    <td>¥3.18</td>
+                                    <td>2D大机</td>
+                                    <td>31</td>
+                                    <td>¥33.07</td>
+                                    <td>¥34.72</td>
+                                    <td>¥38.03</td>
+                                </tr>
+                                <tr>
+                                    <td>深孔钻</td>
+                                    <td>0</td>
+                                    <td>¥15.72</td>
+                                    <td>¥40.25</td>
+                                    <td>¥44.28</td>
+                                    <td>深孔钻</td>
+                                    <td>0</td>
+                                    <td>¥33.89</td>
+                                    <td>¥35.58</td>
+                                    <td>¥38.97</td>
+                                </tr>
+                                <tr>
+                                    <td>铣床</td>
+                                    <td>198</td>
+                                    <td>¥15.22</td>
+                                    <td>¥19.42</td>
+                                    <td>¥21.37</td>
+                                    <td>铣床</td>
+                                    <td>198</td>
+                                    <td>¥33.89</td>
+                                    <td>¥35.58</td>
+                                    <td>¥38.97</td>
+                                </tr>
+                                <tr>
+                                    <td>EDM</td>
+                                    <td>23</td>
+                                    <td>¥9.42</td>
+                                    <td>¥18.04</td>
+                                    <td>¥19.84</td>
+                                    <td>EDM</td>
+                                    <td>23</td>
+                                    <td>¥30.54</td>
+                                    <td>¥32.07</td>
+                                    <td>¥35.12</td>
+                                </tr>
+                                <tr>
+                                    <td>小磨床</td>
+                                    <td>198</td>
+                                    <td>¥8.15</td>
+                                    <td>¥12.37</td>
+                                    <td>¥13.61</td>
+                                    <td>小磨床</td>
+                                    <td>198</td>
+                                    <td>¥35.42</td>
+                                    <td>¥37.19</td>
+                                    <td>¥40.73</td>
+                                </tr>
+                                <tr>
+                                    <td>大水磨</td>
+                                    <td>61</td>
+                                    <td>¥18.77</td>
+                                    <td>¥25.95</td>
+                                    <td>¥28.54</td>
+                                    <td>大水磨</td>
+                                    <td>61</td>
+                                    <td>¥35.42</td>
+                                    <td>¥37.19</td>
+                                    <td>¥40.73</td>
+                                </tr>
+                                <tr>
+                                    <td>车床</td>
+                                    <td>23</td>
+                                    <td>¥9.91</td>
+                                    <td>¥13.05</td>
+                                    <td>¥14.36</td>
+                                    <td>车床</td>
+                                    <td>23</td>
+                                    <td>¥34.39</td>
+                                    <td>¥36.11</td>
+                                    <td>¥39.55</td>
+                                </tr>
+                                <tr>
+                                    <td>数控车床</td>
+                                    <td>0</td>
+                                    <td>¥10.95</td>
+                                    <td>¥16.61</td>
+                                    <td>¥18.27</td>
+                                    <td>数控车床</td>
+                                    <td>0</td>
+                                    <td>¥34.39</td>
+                                    <td>¥36.11</td>
+                                    <td>¥39.55</td>
+                                </tr>
+                                <tr>
+                                    <td>线割</td>
+                                    <td>534</td>
+                                    <td>¥7.89</td>
+                                    <td>¥12.75</td>
+                                    <td>¥14.02</td>
+                                    <td>线割</td>
+                                    <td>133</td>
+                                    <td>¥35.12</td>
+                                    <td>¥36.88</td>
+                                    <td>¥40.39</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>中走丝</td>
+                                    <td>305</td>
+                                    <td>¥8.91</td>
+                                    <td>¥15.66</td>
+                                    <td>¥17.22</td>
+                                    <td>中走丝</td>
+                                    <td>76</td>
+                                    <td>¥35.12</td>
+                                    <td>¥36.88</td>
+                                    <td>¥40.39</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>慢走丝</td>
+                                    <td>229</td>
+                                    <td>¥18.46</td>
+                                    <td>¥28.40</td>
+                                    <td>¥31.24</td>
+                                    <td>慢走丝</td>
+                                    <td>75</td>
+                                    <td>¥32.90</td>
+                                    <td>¥34.55</td>
+                                    <td>¥37.84</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>改模CNC小机</td>
+                                    <td>305</td>
+                                    <td>¥13.56</td>
+                                    <td>¥30.73</td>
+                                    <td>¥33.80</td>
+                                    <td>改模CNC小机</td>
+                                    <td>153</td>
+                                    <td>¥33.09</td>
+                                    <td>¥34.75</td>
+                                    <td>¥38.06</td>
+                                </tr>
+                                <tr style="background-color: #f0f0f0; font-weight: bold;">
+                                    <td></td>
+                                    <td>机器汇总</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>人工汇总</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 装调段信息内容
+            const assemblyDebugContent = headerContent + `
+                <!-- 装调段信息 -->
+                <div class="customer-info">
+                    <h2>装调段</h2>
+                    
+                    <!-- 装调段表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td rowspan="2">装调段</td>
+                                    <td colspan="5">机器</td>
+                                    <td colspan="5">人工</td>
+                                </tr>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td>工序</td>
+                                    <td>设备工时</td>
+                                    <td>直接成本单价</td>
+                                    <td>综合成本单价</td>
+                                    <td>对外报价单价</td>
+                                    <td>工序</td>
+                                    <td>人工工时</td>
+                                    <td>直接成本单价</td>
+                                    <td>综合成本单价</td>
+                                    <td>对外报价单价</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="7" style="vertical-align: middle;">组装</td>
+                                    <td>X ABC(类)工件清理 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X ABC(类)工件清理 (H)</td>
+                                    <td>6</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td>X 翻面配面 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 翻面配面 (H)</td>
+                                    <td>8</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td>X 配底面 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 配底面 (H)</td>
+                                    <td>9</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr style="background-color: #e6f7ff;">
+                                    <td>X 上下模组装 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 上下模组装 (H)</td>
+                                    <td>76</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td>X 脱料板组装 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 脱料板组装 (H)</td>
+                                    <td>9</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td>X 料顺调 (H)</td>
+                                    <td>22</td>
+                                    <td>¥36</td>
+                                    <td>¥99</td>
+                                    <td>¥109</td>
+                                    <td>X 料顺调 (H)</td>
+                                    <td>22</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td>X 品检问题点关闭 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 品检问题点关闭 (H)</td>
+                                    <td>5</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2"></td>
+                                    <td>X 装模气 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 装模气 (H)</td>
+                                    <td>5</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td>X 装模漏气 (H)</td>
+                                    <td>0</td>
+                                    <td>¥1</td>
+                                    <td>¥2</td>
+                                    <td>¥2</td>
+                                    <td>X 装模漏气 (H)</td>
+                                    <td>12</td>
+                                    <td>¥37</td>
+                                    <td>¥38</td>
+                                    <td>¥42</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="8">T0</td>
+                                    <td>T0 首次试模出件 (H)</td>
+                                    <td>12</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 首次试模出件 (H)</td>
+                                    <td>25</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T0 研模拉延 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 研模拉延 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T0 研模拉伸 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 研模拉伸 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T0 研模成型 (H)</td>
+                                    <td>31</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 研模成型 (H)</td>
+                                    <td>61</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T0 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 组装完成 (H)</td>
+                                    <td>27</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T0 试模 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 试模 (H)</td>
+                                    <td>73</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T0 产品检测 (H)</td>
+                                    <td>36</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T0 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T1 拆/送工件 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T1 拆/送工件 (H)</td>
+                                    <td>12</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="4">T1</td>
+                                    <td>T1 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T1 组装完成 (H)</td>
+                                    <td>25</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T1 试模 (H)</td>
+                                    <td>106</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T1 试模 (H)</td>
+                                    <td>211</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T1 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T1 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T2 拆/送工件 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T2 拆/送工件 (H)</td>
+                                    <td>11</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="3">T2</td>
+                                    <td>T2 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T2 组装完成 (H)</td>
+                                    <td>20</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T2 试模 (H)</td>
+                                    <td>85</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T2 试模 (H)</td>
+                                    <td>170</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T2 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T2 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="4">T3</td>
+                                    <td>T3 拆/送工件 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T3 拆/送工件 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T3 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T3 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T3 试模 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T3 试模 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T3 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T3 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="3">T4</td>
+                                    <td>T4 拆/送工件 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T4 拆/送工件 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T4 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T4 组装完成 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>T4 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>T4 产品检测 (H)</td>
+                                    <td>0</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="3">验收</td>
+                                    <td>N 内部验收 (H)</td>
+                                    <td>11</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>N 内部验收 (H)</td>
+                                    <td>11</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>N 完善内部验收问题点 (H)</td>
+                                    <td>25</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>N 完善内部验收问题点 (H)</td>
+                                    <td>25</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>N 完善客户验收问题点 (H)</td>
+                                    <td>25</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>N 完善客户验收问题点 (H)</td>
+                                    <td>25</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="1">出货</td>
+                                    <td>模具打包 (H)</td>
+                                    <td>0</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>模具打包 (H)</td>
+                                    <td>1</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="2">打样</td>
+                                    <td>打样 (H)</td>
+                                    <td>25</td>
+                                    <td>¥51</td>
+                                    <td>¥143</td>
+                                    <td>¥157</td>
+                                    <td>打样 (H)</td>
+                                    <td>52</td>
+                                    <td>¥38</td>
+                                    <td>¥40</td>
+                                    <td>¥44</td>
+                                </tr>
+                                <tr>
+                                    <td>检测 (CMM)</td>
+                                    <td>54</td>
+                                    <td>¥2</td>
+                                    <td>¥28</td>
+                                    <td>¥30</td>
+                                    <td>检测(CMM)</td>
+                                    <td>54</td>
+                                    <td>¥33.68</td>
+                                    <td>¥35.36</td>
+                                    <td>¥38.90</td>
+                                </tr>
+                                <tr style="background-color: #f0f0f0; font-weight: bold;">
+                                    <td></td>
+                                    <td>汇总</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>汇总</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 工时汇总信息内容
+            const workHourSummaryContent = headerContent + `
+                <!-- 工时汇总信息 -->
+                <div class="customer-info">
+                    <h2>工时汇总</h2>
+                    
+                    <!-- 工时汇总表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td rowspan="4" style="vertical-align: middle;">工时汇总</td>
+                                    <td>类别</td>
+                                    <td>总工时</td>
+                                    <td>设备工时</td>
+                                    <td>人工工时</td>
+                                    <td>总费用</td>
+                                    <td>直接成本单价</td>
+                                    <td>综合成本单价</td>
+                                    <td>对外报价单价</td>
+                                    <td>占比</td>
+                                </tr>
+                                <tr>
+                                    <td>设计总工时</td>
+                                    <td>688H</td>
+                                    <td>0</td>
+                                    <td>688H</td>
+                                    <td>设计总费用</td>
+                                    <td>2.70</td>
+                                    <td>2.80</td>
+                                    <td>3.10</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>加工总工时</td>
+                                    <td>6012H</td>
+                                    <td>3736H</td>
+                                    <td>2276H</td>
+                                    <td>加工总费用</td>
+                                    <td>13.80</td>
+                                    <td>16.50</td>
+                                    <td>18.10</td>
+                                    <td></td>
+                                </tr>
+                                <tr style="background-color: #e6f7ff;">
+                                    <td>装配总工时</td>
+                                    <td>1496H</td>
+                                    <td>472H</td>
+                                    <td>1024H</td>
+                                    <td>装配总费用</td>
+                                    <td>6.00</td>
+                                    <td>10.10</td>
+                                    <td>11.10</td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 费用合计信息内容
+            const costSummaryContent = headerContent + `
+                <!-- 费用合计信息 -->
+                <div class="customer-info">
+                    <h2>费用合计</h2>
+                    
+                    <!-- 费用合计表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <td style="background-color: #4CAF50; color: white; font-weight: bold;"></td>
+                                    <td style="background-color: #4CAF50; color: white; font-weight: bold;">检具费</td>
+                                    <td>样品类</td>
+                                    <td>镭射样</td>
+                                    <td>首样</td>
+                                    <td>刀口样</td>
+                                    <td>OK样</td>
+                                    <td>试模材料</td>
+                                    <td style="background-color: #FFD700; font-weight: bold;">费用合计（万元）</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="4" style="vertical-align: middle;">费用合计</td>
+                                    <td></td>
+                                    <td>样品数量</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>400</td>
+                                    <td></td>
+                                    <td>¥0.00</td>
+                                    <td rowspan="4" style="vertical-align: middle; background-color: #FFD700; font-weight: bold;">2.90</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>样品运费</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>¥0.36</td>
+                                    <td></td>
+                                    <td>清关费</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>打样费</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>¥0.33</td>
+                                    <td></td>
+                                    <td>¥0.00</td>
+                                </tr>
+                                <tr style="border-top: 2px solid #333;">
+                                    <td style="background-color: #f0f0f0;">表面处理类型</td>
+                                    <td style="background-color: #f0f0f0;"></td>
+                                    <td>模具运费</td>
+                                    <td>母调费用</td>
+                                    <td>备件费用</td>
+                                    <td>关税</td>
+                                    <td>打合费</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>PVD</td>
+                                    <td style="color: red; font-weight: bold;">¥0.40</td>
+                                    <td style="color: red; font-weight: bold;">¥1.60</td>
+                                    <td style="color: red; font-weight: bold;">¥0.80</td>
+                                    <td style="color: red; font-weight: bold;">¥0.20</td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 模具费及核价区信息内容
+            const moldCostPricingContent = headerContent + `
+                <!-- 模具费及核价区信息 -->
+                <div class="customer-info">
+                    <h2>模具费及核价区</h2>
+                    
+                    <!-- 模具费及核价区表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td></td>
+                                    <td>料</td>
+                                    <td colspan="3">工</td>
+                                    <td>模具成本合计</td>
+                                    <td>模具价</td>
+                                    <td>报价毛利</td>
+                                    <td>项目贡献毛利额</td>
+                                    <td>项目贡献毛利率</td>
+                                    <td style="background-color: #FF7F50; font-weight: bold;">总价</td>
+                                </tr>
+                                <tr>
+                                    <td rowspan="3" style="vertical-align: middle;">模具费及核价区</td>
+                                    <td>物料费用</td>
+                                    <td>设计工时费用</td>
+                                    <td>加工工时费用</td>
+                                    <td>组装调试费用</td>
+                                    <td rowspan="2" style="vertical-align: middle;">56.90</td>
+                                    <td rowspan="2" style="vertical-align: middle;">63.20</td>
+                                    <td rowspan="2" style="vertical-align: middle;">10.0%</td>
+                                    <td rowspan="2" style="vertical-align: middle; background-color: #90EE90; font-weight: bold;">13.30</td>
+                                    <td rowspan="2" style="vertical-align: middle; background-color: #90EE90; font-weight: bold;">20%</td>
+                                    <td rowspan="3" style="vertical-align: middle; background-color: #FF7F50; font-weight: bold;">66.10</td>
+                                </tr>
+                                <tr>
+                                    <td>27.50</td>
+                                    <td>2.80</td>
+                                    <td>16.50</td>
+                                    <td>10.10</td>
+                                </tr>
+                                <tr>
+                                    <td>43%</td>
+                                    <td>4%</td>
+                                    <td>26%</td>
+                                    <td>16%</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 核价区域信息内容
+            const pricingAreaContent = headerContent + `
+                <!-- 核价区域信息 -->
+                <div class="customer-info">
+                    <h2>核价区域</h2>
+                    
+                    <!-- 核价区域表格 -->
+                    <div class="section">
+                        <table class="cost-table" style="width: 100%; border-collapse: collapse;">
+                            <tbody>
+                                <tr style="background-color: #f0f0f0;">
+                                    <td rowspan="3" style="vertical-align: middle;">核价区域</td>
+                                    <td>初始模具报价</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>第1次核价</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>第2次核价</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            // 其他分类的默认内容
+            const defaultContent = headerContent + `
+                <div class="customer-info">
+                    <h2>功能正在开发中</h2>
+                    <p style="margin-top: 20px; color: #666;">该功能尚未实现，敬请期待。</p>
+                </div>
+            `;
+            
+            // 获取URL参数
+            function getUrlParam(name) {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(name);
+            }
+            
+            // 显示所有内容
+            function showAllContent() {
+                // 组合所有内容
+                const allContent = `
+                    <div id="customer-info-section">${customerInfoContent}</div>
+                    <div id="material-strip-section">${materialStripContent}</div>
+                    <div id="mold-info-section">${moldInfoContent}</div>
+                    <div id="process-section">${processInfoContent}</div>
+                    <div id="product-image-section">${productImageContent}</div>
+                    <div id="material-section">${materialContent}</div>
+                    <div id="standard-parts-section">${standardPartsContent}</div>
+                    <div id="manufacturing-process-section">${manufacturingProcessContent}</div>
+                    <div id="assembly-debug-section">${assemblyDebugContent}</div>
+                    <div id="work-hour-summary-section">${workHourSummaryContent}</div>
+                    <div id="cost-summary-section">${costSummaryContent}</div>
+                    <div id="mold-cost-pricing-section">${moldCostPricingContent}</div>
+                    <div id="pricing-area-section">${pricingAreaContent}</div>
+                `;
+                
+                // 显示所有内容
+                contentDiv.innerHTML = allContent;
+            }
+            
+            // 更新导航状态
+            function updateNavStatus(category) {
+                // 移除所有导航的active类
+                navLinks.forEach(item => item.classList.remove('active'));
+                
+                // 找到对应的导航并添加active类
+                let found = false;
+                navLinks.forEach(link => {
+                    if (link.textContent.trim() === category) {
+                        link.classList.add('active');
+                        found = true;
+                    }
+                });
+                
+                // 如果没有找到对应导航，默认激活第一个
+                if (!found) {
+                    navLinks[0].classList.add('active');
+                }
+                
+                // 更新URL参数
+                const url = new URL(window.location.href);
+                url.searchParams.set('category', category);
+                window.history.replaceState({}, '', url);
+            }
+            
+            // 滚动到指定分类
+            function scrollToCategory(category) {
+                const sectionIds = {
+                    '客户信息': 'customer-info-section',
+                    '料带信息': 'material-strip-section',
+                    '模具信息': 'mold-info-section',
+                    '工序': 'process-section',
+                    '产品图': 'product-image-section',
+                    '材料': 'material-section',
+                    '标准件': 'standard-parts-section',
+                    '制造加工段': 'manufacturing-process-section',
+                    '装调段': 'assembly-debug-section',
+                    '工时汇总': 'work-hour-summary-section',
+                    '费用合计': 'cost-summary-section',
+                    '模具费及核价区': 'mold-cost-pricing-section',
+                    '核价区域': 'pricing-area-section'
+                };
+                
+                const sectionId = sectionIds[category];
+                if (sectionId) {
+                    const section = document.getElementById(sectionId);
+                    if (section) {
+                        section.scrollIntoView({ behavior: 'smooth' });
+                        updateNavStatus(category);
+                    }
+                }
+            }
+            
+            // 导航点击事件
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const navText = this.textContent.trim();
+                    scrollToCategory(navText);
+                });
+            });
+            
+            // 页面加载时显示所有内容
+            showAllContent();
+            
+            // 处理导航控制按钮点击事件
+            document.addEventListener('click', function(e) {
+                // 处理导航控制按钮
+                if (e.target.classList.contains('nav-control')) {
+                    const targetCategory = e.target.dataset.category;
+                    if (targetCategory) {
+                        scrollToCategory(targetCategory);
+                    }
+                }
+            });
+            
+            // 为右侧内容区域添加滚动事件监听器，控制左侧分类导航状态
+            const detailContent = document.querySelector('.detail-content');
+            
+            // 存储当前激活的分类，避免重复更新
+            let currentActiveCategory = '客户信息';
+            
+            // 分类与内容的映射关系
+            const categoryOrder = ['客户信息', '料带信息', '模具信息', '工序', '产品图', '材料', '标准件', '制造加工段', '装调段', '工时汇总', '费用合计', '模具费及核价区', '核价区域'];
+            
+            // 监听滚动事件
+            detailContent.addEventListener('scroll', function() {
+                // 获取当前滚动位置
+                const scrollTop = this.scrollTop;
+                
+                // 获取每个部分的位置
+                const sectionPositions = {
+                    '客户信息': document.getElementById('customer-info-section')?.offsetTop || 0,
+                    '料带信息': document.getElementById('material-strip-section')?.offsetTop || 0,
+                    '模具信息': document.getElementById('mold-info-section')?.offsetTop || 0,
+                    '工序': document.getElementById('process-section')?.offsetTop || 0,
+                    '产品图': document.getElementById('product-image-section')?.offsetTop || 0,
+                    '材料': document.getElementById('material-section')?.offsetTop || 0,
+                    '标准件': document.getElementById('standard-parts-section')?.offsetTop || 0,
+                    '制造加工段': document.getElementById('manufacturing-process-section')?.offsetTop || 0,
+                    '装调段': document.getElementById('assembly-debug-section')?.offsetTop || 0,
+                    '工时汇总': document.getElementById('work-hour-summary-section')?.offsetTop || 0,
+                    '费用合计': document.getElementById('cost-summary-section')?.offsetTop || 0,
+                    '模具费及核价区': document.getElementById('mold-cost-pricing-section')?.offsetTop || 0,
+                    '核价区域': document.getElementById('pricing-area-section')?.offsetTop || 0
+                };
+                
+                // 确定当前可见的分类
+                let currentCategory = '客户信息';
+                for (const category of categoryOrder) {
+                    if (scrollTop >= sectionPositions[category] - 100) {
+                        currentCategory = category;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // 只有当分类发生变化时才更新
+                if (currentCategory !== currentActiveCategory) {
+                    currentActiveCategory = currentCategory;
+                    updateNavStatus(currentCategory);
+                }
+            });
+        });
+        
+        // 处理产品图片上传
+        function handleProductImageUpload(input) {
+            const files = input.files;
+            const previewContainer = document.getElementById('product-image-preview');
+            
+            if (files.length > 2) {
+                alert('产品图最多只能上传2张！');
+                input.value = '';
+                return;
+            }
+            
+            previewContainer.innerHTML = '';
+            const uploadedImages = [];
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const imgData = e.target.result;
+                    uploadedImages.push(imgData);
+                    
+                    const preview = document.createElement('div');
+                    preview.style.cssText = 'width: 120px; height: 120px; border: 1px solid #e8e8e8; border-radius: 4px; overflow: hidden; position: relative;';
+                    
+                    const img = document.createElement('img');
+                    img.src = imgData;
+                    img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '×';
+                    deleteBtn.style.cssText = 'position: absolute; top: 4px; right: 4px; background-color: rgba(255, 0, 0, 0.7); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 14px; cursor: pointer;';
+                    
+                    deleteBtn.addEventListener('click', function() {
+                        preview.remove();
+                        updateLocalStorageImages();
+                    });
+                    
+                    preview.appendChild(img);
+                    preview.appendChild(deleteBtn);
+                    previewContainer.appendChild(preview);
+                    
+                    if (uploadedImages.length === files.length) {
+                        localStorage.setItem('uploadedProductImages', JSON.stringify(uploadedImages));
+                    }
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function updateLocalStorageImages() {
+            const previewContainer = document.getElementById('product-image-preview');
+            const images = [];
+            previewContainer.querySelectorAll('img').forEach(img => {
+                images.push(img.src);
+            });
+            localStorage.setItem('uploadedProductImages', JSON.stringify(images));
+        }
+        
+        // 处理多视角图片上传
+        function handleMultiViewImageUpload(input) {
+            const files = input.files;
+            const previewContainer = document.getElementById('multi-view-image-preview');
+            const existingImages = previewContainer.children.length;
+            
+            if (existingImages + files.length > 8) {
+                alert('多视角图最多只能上传8张！');
+                input.value = '';
+                return;
+            }
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const preview = document.createElement('div');
+                    preview.style.cssText = 'width: 100px; height: 100px; border: 1px solid #e8e8e8; border-radius: 4px; overflow: hidden; position: relative;';
+                    
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '×';
+                    deleteBtn.style.cssText = 'position: absolute; top: 4px; right: 4px; background-color: rgba(255, 0, 0, 0.7); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 14px; cursor: pointer;';
+                    
+                    deleteBtn.addEventListener('click', function() {
+                        preview.remove();
+                    });
+                    
+                    preview.appendChild(img);
+                    preview.appendChild(deleteBtn);
+                    previewContainer.appendChild(preview);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // 添加拖拽功能
+        document.querySelectorAll('.upload-area').forEach(area => {
+            area.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#1890ff';
+                this.style.backgroundColor = '#e6f7ff';
+            });
+            
+            area.addEventListener('dragleave', function() {
+                this.style.borderColor = '#d9d9d9';
+                this.style.backgroundColor = '#fafafa';
+            });
+            
+            area.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#d9d9d9';
+                this.style.backgroundColor = '#fafafa';
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    if (this.querySelector('#product-images')) {
+                        document.getElementById('product-images').files = files;
+                        handleProductImageUpload(document.getElementById('product-images'));
+                    } else if (this.querySelector('#multi-view-images')) {
+                        document.getElementById('multi-view-images').files = files;
+                        handleMultiViewImageUpload(document.getElementById('multi-view-images'));
+                    }
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <span>keyTime启泰报价</span>
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    
+    <!-- 页面导航 -->
+    <div style="padding: 12px 24px; background-color: white; border-bottom: 1px solid #e8e8e8; position: fixed; top: 64px; left: 0; right: 0; z-index: 98;">
+        <a href="#" style="color: #1890ff; text-decoration: none;">首页</a> / 
+        <a href="#" style="color: #1890ff; text-decoration: none;">我的任务</a> / 
+        <span style="color: #666;">已接受-执行</span>
+    </div>
+    
+    <!-- 顶部操作栏 -->
+    <div style="padding: 10px 24px; background-color: #fafafa; border-bottom: 1px solid #e8e8e8; position: fixed; top: 96px; left: 0; right: 0; z-index: 99; display: flex; align-items: center; gap: 16px;">
+        <button onclick="window.history.back()" style="padding: 4px 12px; border: 1px solid #d9d9d9; border-radius: 4px; background-color: white; cursor: pointer;">返回</button>
+        <span style="font-weight: 600;">广汽汽车项目 V001</span>
+        <button id="preview-btn" style="padding: 4px 16px; border: 1px solid #d9d9d9; border-radius: 4px; background-color: white; cursor: pointer; margin-left: auto;">预览</button>
+        <button style="padding: 4px 16px; background-color: #1890ff; color: white; border: none; border-radius: 4px;">保存</button>
+    </div>
+    
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 左侧分类导航 -->
+        <div class="category-nav">
+            <h3>报价零件</h3>
+            <ul>
+                <li><a href="#" class="active">客户信息</a></li>
+                <li><a href="#">料带信息</a></li>
+                <li><a href="#">模具信息</a></li>
+                <li><a href="#">工序</a></li>
+                <li><a href="#">产品图</a></li>
+                <li><a href="#">材料</a></li>
+                <li><a href="#">标准件</a></li>
+                <li><a href="#">制造加工段</a></li>
+                <li><a href="#">装调段</a></li>
+                <li><a href="#">工时汇总</a></li>
+                <li><a href="#">费用合计</a></li>
+                <li><a href="#">模具费及核价区</a></li>
+                <li><a href="#">核价区域</a></li>
+            </ul>
+        </div>
+        
+        <!-- 右侧详细内容 -->
+        <div class="detail-content">
+        </div>
+    </div>
+    
+    <script>
+        // 预览功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const previewBtn = document.getElementById('preview-btn');
+            if (previewBtn) {
+                previewBtn.addEventListener('click', function() {
+                    // 创建预览弹窗
+                    const previewModal = document.createElement('div');
+                    previewModal.style.position = 'fixed';
+                    previewModal.style.top = '0';
+                    previewModal.style.left = '0';
+                    previewModal.style.width = '100%';
+                    previewModal.style.height = '100%';
+                    previewModal.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
+                    previewModal.style.zIndex = '1000';
+                    previewModal.style.display = 'flex';
+                    previewModal.style.alignItems = 'center';
+                    previewModal.style.justifyContent = 'center';
+                    
+                    // 创建预览内容容器
+                    const previewContent = document.createElement('div');
+                    previewContent.style.backgroundColor = 'white';
+                    previewContent.style.width = '90%';
+                    previewContent.style.height = '90%';
+                    previewContent.style.borderRadius = '8px';
+                    previewContent.style.padding = '20px';
+                    previewContent.style.overflow = 'auto';
+                    
+                    // 创建关闭按钮
+                    const closeBtn = document.createElement('button');
+                    closeBtn.textContent = '关闭';
+                    closeBtn.style.position = 'absolute';
+                    closeBtn.style.top = '20px';
+                    closeBtn.style.right = '20px';
+                    closeBtn.style.padding = '8px 16px';
+                    closeBtn.style.border = '1px solid #d9d9d9';
+                    closeBtn.style.borderRadius = '4px';
+                    closeBtn.style.backgroundColor = 'white';
+                    closeBtn.style.cursor = 'pointer';
+                    
+                    // 添加关闭事件
+                    closeBtn.addEventListener('click', function() {
+                        document.body.removeChild(previewModal);
+                    });
+                    
+                    // 复制当前页面内容到预览窗口
+                    const detailContent = document.querySelector('.detail-content');
+                    if (detailContent) {
+                        previewContent.innerHTML = detailContent.innerHTML;
+                    }
+                    
+                    // 组装预览弹窗
+                    previewModal.appendChild(closeBtn);
+                    previewModal.appendChild(previewContent);
+                    document.body.appendChild(previewModal);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

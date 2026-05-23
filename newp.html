@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报价表格</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航 */
+        .top-nav {
+            background-color: white;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left a {
+            margin-right: 16px;
+            text-decoration: none;
+            color: #1890ff;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        
+        .user-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #ff4d4f;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff7875;
+        }
+        
+        /* 主容器 */
+        .container {
+            margin-top: 64px;
+            min-height: calc(100vh - 64px);
+            padding: 20px;
+        }
+        
+        /* 内容区域 */
+        .content {
+            background-color: white;
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .content h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        /* 表格样式 */
+        .quote-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        
+        .quote-table th,
+        .quote-table td {
+            padding: 4px 6px;
+            border: 1px solid #e8e8e8;
+            text-align: center;
+        }
+        
+        .quote-table th {
+            background-color: #fafafa;
+            font-weight: 600;
+        }
+        
+        .quote-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .highlight {
+            background-color: #fff3cd !important;
+        }
+        
+        .total-row {
+            font-weight: bold;
+        }
+        
+        .red-text {
+            color: red;
+        }
+        
+        .orange-text {
+            color: orange;
+        }
+        
+        .green-text {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <a href="part-info.html">返回</a>
+            <span>报价表格</span>
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 内容区域 -->
+        <div class="content">
+            <h1>益泰模报价表</h1>
+            
+            <!-- 报价表格 -->
+            <table class="quote-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>项目</th>
+                        <th>规格</th>
+                        <th>数量</th>
+                        <th>单价</th>
+                        <th>金额</th>
+                        <th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 第一部分：模架 -->
+                    <tr>
+                        <td colspan="7" style="font-weight: bold; text-align: left;">一、模架</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>模座</td>
+                        <td>45#</td>
+                        <td>1</td>
+                        <td>1200</td>
+                        <td>1200</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>上下拖板</td>
+                        <td>45#</td>
+                        <td>2</td>
+                        <td>800</td>
+                        <td>1600</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>垫脚</td>
+                        <td>45#</td>
+                        <td>4</td>
+                        <td>200</td>
+                        <td>800</td>
+                        <td></td>
+                    </tr>
+                    
+                    <!-- 第二部分：大板 -->
+                    <tr>
+                        <td colspan="7" style="font-weight: bold; text-align: left;">二、大板</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>脱料板</td>
+                        <td>Cr12MoV</td>
+                        <td>1</td>
+                        <td>1500</td>
+                        <td>1500</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>抬料板</td>
+                        <td>45#</td>
+                        <td>1</td>
+                        <td>1000</td>
+                        <td>1000</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>6</td>
+                        <td>上下大垫板</td>
+                        <td>45#</td>
+                        <td>2</td>
+                        <td>900</td>
+                        <td>1800</td>
+                        <td></td>
+                    </tr>
+                    
+                    <!-- 第三部分：功能性硬料 -->
+                    <tr>
+                        <td colspan="7" style="font-weight: bold; text-align: left;">三、功能性硬料</td>
+                    </tr>
+                    <tr>
+                        <td>7</td>
+                        <td>凸模</td>
+                        <td>Cr12MoV</td>
+                        <td>5</td>
+                        <td>300</td>
+                        <td>1500</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>8</td>
+                        <td>凹模</td>
+                        <td>Cr12MoV</td>
+                        <td>1</td>
+                        <td>2000</td>
+                        <td>2000</td>
+                        <td></td>
+                    </tr>
+                    <tr class="highlight">
+                        <td>9</td>
+                        <td>其他配件</td>
+                        <td></td>
+                        <td>1</td>
+                        <td>1000</td>
+                        <td>1000</td>
+                        <td class="red-text">需添加可改</td>
+                    </tr>
+                    
+                    <!-- 第四部分：标准件 -->
+                    <tr>
+                        <td colspan="7" style="font-weight: bold; text-align: left;">四、标准件</td>
+                    </tr>
+                    <tr>
+                        <td>10</td>
+                        <td>导柱导套</td>
+                        <td>SUJ2</td>
+                        <td>4</td>
+                        <td>150</td>
+                        <td>600</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>11</td>
+                        <td>弹簧</td>
+                        <td>65Mn</td>
+                        <td>20</td>
+                        <td>20</td>
+                        <td>400</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>12</td>
+                        <td>螺丝</td>
+                        <td>8.8级</td>
+                        <td>50</td>
+                        <td>5</td>
+                        <td>250</td>
+                        <td></td>
+                    </tr>
+                    
+                    <!-- 第五部分：人工成本 -->
+                    <tr>
+                        <td colspan="7" style="font-weight: bold; text-align: left;">五、人工成本</td>
+                    </tr>
+                    <tr>
+                        <td>13</td>
+                        <td>设计费</td>
+                        <td></td>
+                        <td>1</td>
+                        <td>3000</td>
+                        <td>3000</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>14</td>
+                        <td>加工费</td>
+                        <td></td>
+                        <td>1</td>
+                        <td>5000</td>
+                        <td>5000</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>15</td>
+                        <td>装配调试费</td>
+                        <td></td>
+                        <td>1</td>
+                        <td>2000</td>
+                        <td>2000</td>
+                        <td></td>
+                    </tr>
+                    
+                    <!-- 总计 -->
+                    <tr class="total-row">
+                        <td colspan="5" style="text-align: right;">总计</td>
+                        <td class="red-text">24650</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" style="text-align: right;">税率</td>
+                        <td>13%</td>
+                        <td></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="5" style="text-align: right;">含税总价</td>
+                        <td class="green-text">27854.5</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="5" style="text-align: right;">报价</td>
+                        <td class="orange-text">28000</td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

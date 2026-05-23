@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑角色</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .top-nav {
+            background-color: white;
+            border-bottom: 1px solid #e8e8e8;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            height: 60px;
+        }
+        
+        .top-nav-left {
+            font-weight: bold;
+            font-size: 20px;
+            color: #1890ff;
+            display: flex;
+            align-items: center;
+        }
+        
+        .top-nav-left img {
+            height: 36px;
+            margin-right: 8px;
+        }
+        
+        .top-nav-right {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info {
+            margin-right: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .logout-btn {
+            padding: 6px 16px;
+            background-color: #f5222d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background-color: #ff4d4f;
+        }
+        
+        .container {
+            padding: 24px;
+            background-color: #f0f2f5;
+            min-height: calc(100vh - 60px);
+        }
+        
+        .content-wrapper {
+            background-color: white;
+            border-radius: 8px;
+            padding: 32px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .breadcrumb {
+            margin-bottom: 24px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e8e8e8;
+        }
+        
+        .back-btn {
+            margin-right: 16px;
+            padding: 8px 16px;
+            background-color: #f5f5f5;
+            color: #666;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border: 1px solid #e8e8e8;
+            cursor: pointer;
+        }
+        
+        .back-btn:hover {
+            background-color: #e8e8e8;
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .form-section {
+            margin-bottom: 32px;
+        }
+        
+        .form-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 24px;
+        }
+        
+        .form-label {
+            width: 120px;
+            font-size: 14px;
+            color: #666;
+            margin-right: 20px;
+            padding-top: 8px;
+            flex-shrink: 0;
+        }
+        
+        .form-input {
+            flex: 1;
+            max-width: 500px;
+        }
+        
+        .form-input input[type="text"],
+        .form-input textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input input[type="text"]:focus,
+        .form-input textarea:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+        }
+        
+        .form-input textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        
+        .status-selector {
+            display: flex;
+            align-items: center;
+            padding-top: 2px;
+        }
+        
+        .status-option {
+            display: flex;
+            align-items: center;
+            margin-right: 30px;
+        }
+        
+        .status-option input[type="radio"] {
+            margin-right: 8px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid #e8e8e8;
+        }
+        
+        .submit-btn {
+            padding: 10px 30px;
+            background-color: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            margin-right: 16px;
+        }
+        
+        .submit-btn:hover {
+            background-color: #40a9ff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+        
+        .cancel-btn {
+            padding: 10px 30px;
+            background-color: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .cancel-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+        }
+        
+        .permission-list {
+            width: 100%;
+            background-color: #fafafa;
+            padding: 20px;
+            border-radius: 4px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .permission-group {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .permission-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        
+        .permission-item input[type="checkbox"] {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+        }
+        
+        .permission-subitems {
+            margin-left: 30px;
+            margin-top: 8px;
+        }
+        
+        .permission-subitems .permission-item {
+            margin-bottom: 8px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .form-label {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 8px;
+                padding-top: 0;
+            }
+            
+            .form-input {
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .status-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .status-option {
+                margin-right: 0;
+                margin-bottom: 8px;
+            }
+            
+            .form-actions {
+                justify-content: center;
+            }
+            
+            .permission-subitems {
+                margin-left: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-nav">
+        <div class="top-nav-left">
+            <img src="https://i.imgur.com/keyTimeLogo.png" alt="keyTime启泰报价">
+        </div>
+        <div class="top-nav-right">
+            <div class="user-info">管理员</div>
+            <a href="index.html" class="logout-btn">退出登录</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="content-wrapper">
+            <div class="breadcrumb">首页 / 账号管理 / 角色管理 / 编辑角色</div>
+            <div class="header">
+                <button class="back-btn" onclick="goBack()">返回</button>
+                <h2>编辑角色</h2>
+            </div>
+            
+            <div class="form-section">
+                <div class="form-row">
+                    <div class="form-label">角色名称：</div>
+                    <div class="form-input">
+                        <input type="text" id="roleName" placeholder="请输入角色名称">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-label">角色描述：</div>
+                    <div class="form-input">
+                        <textarea id="roleDesc" placeholder="请输入角色描述"></textarea>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-label">状态：</div>
+                    <div class="form-input">
+                        <div class="status-selector">
+                            <div class="status-option">
+                                <input type="radio" id="statusActive" name="status" value="active">
+                                <label for="statusActive">启用</label>
+                            </div>
+                            <div class="status-option">
+                                <input type="radio" id="statusInactive" name="status" value="inactive">
+                                <label for="statusInactive">禁用</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-label">权限内容：</div>
+                    <div class="form-input">
+                        <div class="permission-list">
+                            <div class="permission-group">
+                                <div class="permission-item">
+                                    <input type="checkbox" id="permMyTask" name="permissions" value="myTask">
+                                    <label for="permMyTask">我的任务</label>
+                                </div>
+                                <div class="permission-subitems">
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permAssignTask" name="permissions" value="assignTask">
+                                        <label for="permAssignTask">指派任务</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permExecuteTask" name="permissions" value="executeTask">
+                                        <label for="permExecuteTask">执行任务</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permViewTask" name="permissions" value="viewTask">
+                                        <label for="permViewTask">查看任务</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permAcceptTask" name="permissions" value="acceptTask">
+                                        <label for="permAcceptTask">接受任务</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="permission-group">
+                                <div class="permission-item">
+                                    <input type="checkbox" id="permProjectQuote" name="permissions" value="projectQuote">
+                                    <label for="permProjectQuote">项目报价进度</label>
+                                </div>
+                                <div class="permission-subitems">
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permViewProject" name="permissions" value="viewProject">
+                                        <label for="permViewProject">项目查看</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="permission-group">
+                                <div class="permission-item">
+                                    <input type="checkbox" id="permRoleManagement" name="permissions" value="roleManagement">
+                                    <label for="permRoleManagement">角色管理</label>
+                                </div>
+                                <div class="permission-subitems">
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permCreateRole" name="permissions" value="createRole">
+                                        <label for="permCreateRole">创建角色</label>
+                                    </div>
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permEditRole" name="permissions" value="editRole">
+                                        <label for="permEditRole">角色修改</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="permission-group">
+                                <div class="permission-item">
+                                    <input type="checkbox" id="permAccountManagement" name="permissions" value="accountManagement">
+                                    <label for="permAccountManagement">账号管理</label>
+                                </div>
+                                <div class="permission-subitems">
+                                    <div class="permission-item">
+                                        <input type="checkbox" id="permSetRole" name="permissions" value="setRole">
+                                        <label for="permSetRole">角色设置</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button class="submit-btn" onclick="submitForm()">保存</button>
+                <button class="cancel-btn" onclick="goBack()">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 返回上一页
+        function goBack() {
+            window.location.href = 'role-management.html';
+        }
+        
+        // 获取URL参数
+        function getURLParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+        
+        // 加载角色数据
+        function loadRoleData() {
+            const roleId = getURLParam('id');
+            
+            // 模拟角色数据
+            const roles = {
+                '2': {
+                    name: '销售经理',
+                    description: '负责销售相关功能',
+                    status: 'active',
+                    permissions: ['myTask', 'assignTask', 'viewTask', 'projectQuote', 'viewProject']
+                },
+                '3': {
+                    name: '工程师',
+                    description: '负责技术相关功能',
+                    status: 'active',
+                    permissions: ['myTask', 'executeTask', 'viewTask', 'acceptTask', 'projectQuote', 'viewProject']
+                },
+                '4': {
+                    name: '财务经理',
+                    description: '负责财务相关功能',
+                    status: 'active',
+                    permissions: ['projectQuote', 'viewProject']
+                },
+                '5': {
+                    name: '生产主管',
+                    description: '负责生产相关功能',
+                    status: 'active',
+                    permissions: ['myTask', 'executeTask', 'viewTask', 'acceptTask']
+                },
+                '6': {
+                    name: '普通用户',
+                    description: '基础权限，只能访问部分功能',
+                    status: 'inactive',
+                    permissions: ['myTask', 'viewTask']
+                }
+            };
+            
+            const role = roles[roleId];
+            if (role) {
+                // 填充角色信息
+                document.getElementById('roleName').value = role.name;
+                document.getElementById('roleDesc').value = role.description;
+                
+                // 设置状态
+                document.getElementById('status' + role.status.charAt(0).toUpperCase() + role.status.slice(1)).checked = true;
+                
+                // 设置权限
+                role.permissions.forEach(function(permission) {
+                    const checkbox = document.getElementById('perm' + permission.charAt(0).toUpperCase() + permission.slice(1));
+                    if (checkbox) {
+                        checkbox.checked = true;
+                    }
+                });
+            }
+        }
+        
+        // 提交表单
+        function submitForm() {
+            const roleId = getURLParam('id');
+            const roleName = document.getElementById('roleName').value;
+            const roleDesc = document.getElementById('roleDesc').value;
+            const status = document.querySelector('input[name="status"]:checked').value;
+            
+            // 获取选中的权限
+            const selectedPermissions = [];
+            document.querySelectorAll('input[name="permissions"]:checked').forEach(function(checkbox) {
+                selectedPermissions.push(checkbox.value);
+            });
+            
+            if (!roleName) {
+                alert('请输入角色名称');
+                return;
+            }
+            
+            if (!roleDesc) {
+                alert('请输入角色描述');
+                return;
+            }
+            
+            // 模拟表单提交
+            console.log('编辑角色 ID:', roleId);
+            console.log('角色名称:', roleName);
+            console.log('角色描述:', roleDesc);
+            console.log('状态:', status);
+            console.log('权限:', selectedPermissions);
+            
+            alert('角色编辑成功！');
+            window.location.href = 'role-management.html';
+        }
+        
+        // 页面加载时加载角色数据
+        window.onload = loadRoleData;
+    </script>
+</body>
+</html>
